@@ -7,9 +7,13 @@ The shop owner taps one button and says *"Ramesh ne 250 ka saman liya"*. The app
 
 Built for the Scaler × Wispr Flow hackathon *India Runs on Voice*. Track: **Livelihoods and small business**.
 
-| Speak | Confirm | Customer ledger |
-|---|---|---|
-| ![Home](docs/home.png) | ![Confirm](docs/confirm.png) | ![Customer](docs/customer.png) |
+| Speak | Confirm | Two entries, one sentence | Who to collect from |
+|---|---|---|---|
+| ![Home](docs/home.png) | ![Confirm](docs/confirm.png) | ![Multi](docs/multi.png) | ![Brief](docs/brief.png) |
+
+On a laptop at the counter, speaking sits on the left and the ledger on the right:
+
+![Laptop layout](docs/laptop.png)
 
 ## Why this exists
 
@@ -32,6 +36,9 @@ Khata apps exist, but they're built around forms: pick a customer, type an amoun
 | `Aaj kis kis ka udhaar hai?` | Who took credit today, with totals |
 | `Sabse zyada kiska baaki hai?` | Top 5 balances |
 | `Kul kitna baaki hai?` | Total pending across all customers |
+| `Ramesh ne 200 liya aur Sunita ne 500 jama kiye` | **Two entries from one sentence**, shown on one card, confirmed once (up to 8) |
+| `Ramesh ko yaad dilao` / `Remind Ramesh` / `रमेशला आठवण करा` | Gets the WhatsApp reminder ready with his exact balance (and his broken promise, if any): one tap to send |
+| `Aaj kisse paise lene hain?` / `Who should I remind today?` | **Today's collection list**: broken promises first, then promises due today, then money owed for 30+ days |
 | `Pichli entry cancel karo` | Cancels the last entry (kept in the audit trail) |
 | `haan` / `nahi` | Confirms or rejects the card on screen |
 
@@ -40,13 +47,17 @@ Khata apps exist, but they're built around forms: pick a customer, type an amoun
 - **Two Rameshes?** It shows both as big buttons and asks *"Kaun se Ramesh?"*
 - **Devanagari ⇄ Latin matching.** "मोहन" finds the customer saved as "Mohan Lal".
 - **Unclear credit or payment?** It defaults to udhaar and *says so*. One tap switches it.
+- **Misheard words are cross-checked.** Chrome offers up to three readings of what it heard; the server keeps the first unless another is clearly more complete (a known customer, an amount), so "rame shne do sau" becomes *Ramesh ne do sau*.
+- **The ledger learns nicknames.** When a "new customer" card shows *Is this an existing customer?* and you tap Ramesh Patil, the spoken name is saved as his nickname, so it matches next time. Nicknames can also be added by hand.
+- **Fix duplicates.** Rename a customer, or merge a duplicate account (made by a misheard name) into the right one. Every entry moves, the old name becomes a nickname, and the audit trail records it.
+- **How old is the money?** The home screen shows what is owed by age (up to 7 days, 8–30, 31–60, over 60), counting payments against the oldest credit first, and says how much has been stuck for over a month.
 - **Mistakes:** 30-second undo toast, voice undo, and per-entry cancel. Nothing is ever hard-deleted; every change is in `/api/audit`.
 - **Weak internet:** the app shell is cached (PWA). Entries spoken or typed offline are queued on the phone and processed when the network returns. Ledger data itself is never cached on the device.
 - **Promises are tracked, not forgotten.** *"Kal dega"*, *"parso"*, *"shaam tak"*, *"do din mein"*, *"agle hafte"* become a date. The home screen lists who promised what, and the WhatsApp reminder for an overdue promise says *"you had said you would pay by 27 Nov"*. A full payment clears the promise.
 - **WhatsApp reminder** in one tap, with the exact balance, in the shop's language.
 - **Three languages:** Hindi, Marathi, English (UI, speech recognition and spoken replies).
 - **PIN lock** (optional, Settings): once set, nobody else on the shop Wi-Fi can open the ledger. 5 wrong tries lock it.
-- **Your data is yours:** download the whole ledger as CSV (opens in Excel) from Settings.
+- **Your data is yours:** download the whole ledger as CSV (opens in Excel), or a full **backup** (one SQLite file, taken safely while the app runs; login sessions are removed from it) from Settings.
 - **Starts empty when you want it to.** A first-run welcome explains the three steps, and *Clear samples and start my shop* removes the demo ledger in two taps without touching anything you entered.
 
 ## Run it
@@ -73,7 +84,7 @@ uvicorn app.main:app --reload
 ```bash
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
-108 tests cover Hindi, Hinglish, Marathi and English sentences, number words, quantity-vs-amount, promise dates, follow-up questions, ambiguous names, voice undo, the full API flow, the speech-to-text fallback, and security: PIN lock and brute-force lockout, hashed PIN and sessions, CSRF and origin checks, input limits, CSV formula injection, rate limits, headers, and LLM output validation.
+147 tests cover Hindi, Hinglish, Marathi and English sentences, number words, quantity-vs-amount, promise dates, follow-up questions, ambiguous names, voice undo, the full API flow, the speech-to-text fallback, several entries in one sentence, best-of-N speech readings, voice reminders, the collection list, money age, nicknames, merging and backups, and security: PIN lock and brute-force lockout, hashed PIN and sessions, CSRF and origin checks, input limits, CSV formula injection, rate limits, headers, and LLM output validation.
 
 **Parser accuracy** is measured, not claimed: `backend/tests/phrases.py` holds 73 counter sentences across Hindi, Hinglish, Marathi and English (entries, balances, shop-level questions, undo, promises). The first 58 were used to find bugs (89.7% before the fixes, 100% after); the next 15 were written afterwards and never tuned against and also pass. CI fails if accuracy drops below 92%, so a parser change can't quietly make it worse. This is a regression set written by the author, not a benchmark of real shop audio; measuring on real recordings is the first pilot task.
 
@@ -131,15 +142,20 @@ See [`.env.example`](.env.example).
 - **`backend/app/db.py`**: the ledger, balances, fuzzy customer matching (exact / ambiguous / new) and the audit trail.
 - **`backend/app/replies.py`**: one-line spoken replies in Hindi, Marathi and English.
 - **`backend/app/security.py`**: PIN and sessions, lockout, rate limit, CSRF/origin checks and security headers.
+- **Works with any dictation keyboard**, including Wispr Flow: dictate into the text box under the mic and press Send; it goes through exactly the same parser.
 - **`frontend/`**: plain HTML/CSS/JS with no build step and no third-party requests. Includes the service worker (app shell only) and the self-hosted Mukta font (OFL).
 
 ### API
 | Method | Path | |
 |---|---|---|
-| POST | `/api/interpret` | `{text, lang, context?}` → `confirm` / `clarify` / `choose` / `promise` / `answer` / `undone` / `unknown` |
+| POST | `/api/interpret` | `{text, lang, context?, alternatives?}` → `confirm` / `multi` / `sequence` / `clarify` / `choose` / `promise` / `remind` / `brief` / `answer` / `undone` / `unknown` |
 | POST | `/api/transcribe?lang=` | Audio clip → text. Only when `STT_API_KEY` is set (otherwise 501) |
 | POST | `/api/demo/clear` | Remove the sample ledger (never touches real entries) |
 | POST | `/api/entries` | Save an entry (`customer_id` or `name`, `amount`, `type`) |
+| POST | `/api/entries/batch` | Save up to 8 entries confirmed together |
+| POST | `/api/customers/{id}/alias` | Teach a nickname |
+| POST | `/api/customers/{id}/merge` | Fold a duplicate into `{into}` |
+| GET | `/api/backup` | Whole ledger as an SQLite file |
 | POST | `/api/entries/{id}/cancel` | Cancel (soft) |
 | GET | `/api/summary` | Today's credit and collections, total pending, recent entries |
 | GET | `/api/customers` · `/api/customers/{id}` | Balances, history, WhatsApp reminder link |
@@ -162,9 +178,9 @@ See [`.env.example`](.env.example).
 ## Roadmap
 - Pilot at my father's store and 10 nearby shops: measure the share of udhaar captured vs the notebook, seconds per entry, and recovery of 30+ day dues.
 - Android wrapper with on-device STT for no-network shops.
-- Promise reminders pushed to the owner each morning (today the list is on the home screen).
-- Learn each shop's customer names and nicknames over time.
-- Weekly "who to remind" voice summary.
+- Promise reminders pushed to the owner each morning (today the collection list is one tap or one sentence away).
+- Customer-facing statement link (read-only, revocable) inside the WhatsApp reminder.
+- Measure the parser on real shop recordings, not only on author-written sentences.
 
 ## License
 MIT

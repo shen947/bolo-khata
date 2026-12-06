@@ -37,7 +37,7 @@ MULT = {"sau": 100, "sav": 100, "hundred": 100, "hajar": 1000,
 FRACT_PREFIX = {"sade": 0.5, "sadhe": 0.5, "sarhe": 0.5, "sava": 0.25, "pone": -0.25, "paune": -0.25}
 
 # ---------------------------------------------------------------- keywords (normalised)
-CURRENCY = {"rs", "rupe", "rupae", "rupie", "rupia", "rupai", "rupees", "rupes", "rupee", "ru", "rupaia", "rupaie", "rupaye", "inr", "rupei", "rupa", "rupaian", "rupaiache", "rupaiachi"}
+CURRENCY = {"paise", "paisa", "pese", "rs", "rupe", "rupae", "rupie", "rupia", "rupai", "rupees", "rupes", "rupee", "ru", "rupaia", "rupaie", "rupaye", "inr", "rupei", "rupa", "rupaian", "rupaiache", "rupaiachi"}
 PAYMENT_STRONG = {"jama", "jma", "chukaia", "chukae", "chukai", "chukaie", "vapas", "vapis", "lautae", "lautaia", "lotae", "lotaia", "paid", "pai", "pay", "paiment", "payment", "received", "recived", "receive", "return", "returned", "bhare", "bharle", "bharla", "bharli", "upi", "gpai", "gpay", "fonpe", "phonepe", "paytm", "clear", "cleared", "jmakie", "jamakie"}
 GIVE_VERBS = {"die", "dia", "de", "diia", "dile", "dila", "dili", "deke", "dedie", "gave", "given"}
 CREDIT_KW = {"udhar", "udhari", "udar", "udari", "udhaar", "lia", "le", "lie", "liia", "legaia", "lekar", "leke", "saman", "saaman", "maal", "mal", "credit", "took", "taken", "bought", "ghetle", "ghetla", "ghetli", "ghetale", "nele", "nela", "neli", "khata", "khate", "purchase"}
@@ -47,11 +47,18 @@ MARKERS_POSS = {"ka", "ki", "ke", "che", "chi", "cha", "kade", "iance", "ianche"
 QUESTION = {"kitna", "kitne", "kitni", "kitana", "kitane", "kitani", "kiti", "kitni", "how", "much", "balance", "bakaia", "bakaya", "owe", "owes", "due", "batao", "bolo", "sangha", "sanga", "?"}
 DUE_WORDS = {"baki", "baaki", "bakaia", "balance", "due", "owe", "owes", "pending", "outstanding", "lene", "dene", "udhar", "hisab", "hisaab"}
 TODAY = {"aj", "aaj", "today"}
-WHO = {"kis", "kisne", "kisko", "kon", "kaun", "kaunse", "who", "kona", "konache", "konala", "konakade", "list", "sab", "sare", "sabhi"}
+WHO = {"kis", "kisne", "kisko", "kisse", "kisase", "kinse", "kinko", "konakadun", "kunakadun", "kunala", "kon", "kaun", "kaunse", "who", "kona", "konache", "konala", "konakade", "list", "sab", "sare", "sabhi"}
 TOP = {"sabse", "sabase", "jiada", "jada", "jyada", "ziada", "most", "highest", "top", "sarvat", "jast", "biggest"}
 TOTAL = {"kul", "total", "overall", "ekun", "milake", "milakar"}
 UNDO = {"cancel", "undo", "rad", "radd", "hatao", "hata", "delete", "galat", "mitao", "mita", "remove", "wrong", "kat", "kato", "katao", "rada", "kainsal", "kensal", "kansal"}
 LAST = {"pichli", "pichla", "last", "previous", "akhri", "shevti", "magil", "abhi", "pichle", "pichali", "pichale", "pichla"}
+# --- reminders and the daily collection brief
+REMIND_CORE = {"yaad", "yad", "remind", "reminder", "aathvan", "athvan", "athavan", "aathavan", "whatsapp", "watsap",
+               "vatsap", "message", "msg", "sandesh", "tagada", "takaja"}
+REMIND_EXTRA = {"dilao", "dila", "dilado", "dilana", "dilaiye", "dilaana", "bhejo", "bhej", "bhejdo", "bhejiye", "send",
+                "kara", "karo", "kar"}
+COLLECT = {"lene", "lena", "leni", "vasul", "vasuli", "wasool", "collect", "collection", "ghyaiache", "ghyaiachi",
+           "ghiaiache", "milne", "aane", "ana"}
 YES = {"han", "haan", "ha", "hm", "hmm", "ji", "yes", "sahi", "thik", "thek", "barobar", "ok", "okay", "ho", "hoi", "bilkul", "correct", "right", "save"}
 NO = {"nahi", "nai", "na", "no", "nako", "galat", "wrong", "cancel", "nahin", "mat", "nahi"}
 
@@ -75,7 +82,7 @@ STOP = {
     "kg", "litre", "liter", "ltr", "gram", "dabba", "bori", "bag", "pis", "piece", "pieces", "aahe",
     "ahe", "ahet", "kele", "keli", "kela", "zale", "jhale", "ata", "atta" , "tak", "liie", "liye", "lie",
     "worth", "of", "credit", "plis", "please", "bhaiia", "entri", "entry", "naam", "nam", "name",
-    "customer", "grahak", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna",
+    "customer", "grahak", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna",
 }
 ITEM_HINTS = {"dud", "doodh", "dudh", "ata", "atta", "chaval", "caval", "dal", "tel", "oil", "sabun", "chini", "sugar", "chai", "biskut", "biscuit", "masala", "anda", "ande", "bread", "maida", "rice", "namak", "ghi", "ghee", "surf", "saman", "maal", "mal", "sigret", "gutka", "paneer", "dahi", "makhan", "batter", "butter", "kirana", "rashan", "rasan", "gas", "kerosin"}
 
@@ -89,10 +96,12 @@ MULT = {norm(k): v for k, v in MULT.items()}
 FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
 (CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
  QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
- FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH) = map(_N, (
+ FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
+ REMIND_CORE, REMIND_EXTRA, COLLECT) = map(_N, (
     CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
     QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
-    FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH))
+    FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
+    REMIND_CORE, REMIND_EXTRA, COLLECT))
 _WILL = {norm("will"), norm("shall")}
 _WILL_VERBS = {norm(w) for w in ("bring", "give", "settle")}
 PROMISE_WORDS = FUTURE_VERBS | T_TOMORROW | T_AFTER | T_TODAY | U_DAY | U_WEEK | U_MONTH
@@ -101,7 +110,7 @@ CURRENCY_STEMS = _N({"rupaian", "rupaia", "rupae"})
 
 @dataclass
 class Parsed:
-    intent: str = "unknown"          # entry | balance | today | top | total | undo | yes | no | unknown
+    intent: str = "unknown"          # entry | balance | today | top | total | undo | remind | brief | yes | no | unknown
     name: Optional[str] = None
     amount: Optional[float] = None
     type: Optional[str] = None       # credit | payment
@@ -117,7 +126,8 @@ class Parsed:
 
 
 DEV_SUFFIXES = ["कडे", "ने", "ला", "चे", "ची", "चा", "चं", "नी"]
-KEEP_WHOLE = {"कोणाला", "मला", "तुला", "त्याला", "आपला", "माझा", "उधारीचे"}
+KEEP_WHOLE = {"कोणाला", "मला", "तुला", "त्याला", "आपला", "माझा", "उधारीचे",
+              "लेने", "देने", "घ्यायचे", "घ्यायची", "द्यायचे", "किसने", "उसने"}
 
 
 def _split_suffix(tok: str):
@@ -267,7 +277,7 @@ def _extract_name(toks, used):
     norms = [n for _, n in toks]
     skip = (STOP | CURRENCY | PAYMENT_STRONG | GIVE_VERBS | CREDIT_KW | QUESTION | DUE_WORDS
             | TODAY | WHO | TOP | TOTAL | UNDO | LAST | ITEM_HINTS | MARKERS_SUBJ | MARKERS_OBJ | MARKERS_POSS
-            | PROMISE_WORDS)
+            | PROMISE_WORDS | REMIND_CORE | REMIND_EXTRA | COLLECT)
 
     def name_like(k):
         o, n = toks[k]
@@ -352,6 +362,14 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
         p.intent, p.confidence = "undo", 0.9
         return p
     is_question = bool(s & QUESTION) or "?" in s
+    # "aaj kisse paise lene hain" / "kisko yaad dilana hai": who should I collect from?
+    if amount is None and (s & (COLLECT | REMIND_CORE)) and (s & WHO or (s & TODAY and s & COLLECT)):
+        p.intent, p.confidence = "brief", 0.85
+        return p
+    # "Ramesh ko yaad dilao" / "remind Ramesh": send the WhatsApp reminder
+    if amount is None and name and (s & REMIND_CORE):
+        p.intent, p.name, p.confidence = "remind", name, 0.85
+        return p
     if (s & TODAY) and (s & WHO) and amount is None:
         p.intent, p.confidence = "today", 0.85
         return p
@@ -418,6 +436,25 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
             conf += 0.1
         p.confidence = round(min(conf, 1.0), 2)
     return p
+
+
+# "aur" / "and" / "आणि" / commas between two complete entries
+_MULTI_SEP = re.compile(r"\s+(?:aur|and|then|phir|fir|aani|ani|और|फिर|आणि)\s+|,\s+|;\s*|।\s*", re.IGNORECASE)
+
+
+def split_multi(text: str, limit: int = 8):
+    """Split "Ramesh ne 200 liya aur Sunita ne 500 diye" into one sentence per entry.
+    Returns [] unless every piece is a complete entry (a name and an amount), so a
+    sentence like "Ramesh ne 250 liya aur kal dega" stays one entry."""
+    parts = [x.strip(" ,.;।") for x in _MULTI_SEP.split(text or "")]
+    parts = [x for x in parts if x]
+    if not (2 <= len(parts) <= limit):
+        return []
+    for part in parts:
+        q = parse(part)
+        if q.intent != "entry" or q.amount is None or not q.name:
+            return []
+    return parts
 
 
 def describe(text: str):

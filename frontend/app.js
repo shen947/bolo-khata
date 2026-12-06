@@ -14,9 +14,9 @@
     listening: { hi: "सुन रहा हूँ…", mr: "ऐकत आहे…", en: "Listening…" },
     thinking: { hi: "समझ रहा हूँ…", mr: "समजत आहे…", en: "Working it out…" },
     examples: {
-      hi: "<q>रमेश ने 250 का सामान लिया</q> <q>सुनीता ने 500 जमा किए</q> <q>रमेश का कितना बाकी है?</q>",
-      mr: "<q>रमेशने 250 रुपयांचे सामान घेतले</q> <q>सुनीताने 500 जमा केले</q> <q>रमेशचे किती बाकी आहे?</q>",
-      en: "<q>Ramesh took 250 on credit</q> <q>Sunita paid 500</q> <q>How much does Ramesh owe?</q>",
+      hi: "<q>रमेश ने 250 का सामान लिया, कल देगा</q> <q>सुनीता ने 500 जमा किए</q> <q>रमेश को याद दिलाओ</q>",
+      mr: "<q>रमेशने 250 रुपयांचे सामान घेतले</q> <q>सुनीताने 500 जमा केले</q> <q>रमेशला आठवण करा</q>",
+      en: "<q>Ramesh took 250 on credit, will pay tomorrow</q> <q>Sunita paid 500</q> <q>Remind Ramesh</q>",
     },
     type_here: { hi: "या यहाँ लिखें…", mr: "किंवा इथे लिहा…", en: "Or type here…" },
     go: { hi: "भेजें", mr: "पाठवा", en: "Send" },
@@ -80,6 +80,7 @@
     p_today: { hi: "आज", mr: "आज", en: "Today" },
     promise_line: { hi: "वादा: {when}", mr: "वचन: {when}", en: "Promised: {when}" },
     set_when: { hi: "कब देंगे?", mr: "कधी देणार?", en: "When will they pay?" },
+    p_upcoming: { hi: "वादा", mr: "वचन", en: "Promised" },
     clear_promise: { hi: "हटाएँ", mr: "काढा", en: "Remove" },
     welcome_title: { hi: "स्वागत है! तीन कदम:", mr: "स्वागत! तीन पावले:", en: "Welcome! Three steps:" },
     welcome_1: { hi: "माइक दबाइए (पहली बार ब्राउज़र पूछे तो \"अनुमति दें\")", mr: "माइक दाबा (ब्राउझरने विचारल्यास \"परवानगी द्या\")", en: "Tap the mic (allow the microphone when the browser asks)" },
@@ -92,6 +93,35 @@
     yes_clear: { hi: "हाँ, हटाएँ", mr: "हो, काढा", en: "Yes, clear them" },
     keep: { hi: "नहीं, रहने दें", mr: "नाही, राहू द्या", en: "No, keep them" },
     tap_stop: { hi: "बोल चुके? फिर दबाइए", mr: "बोलून झाले? पुन्हा दाबा", en: "Done speaking? Tap again" },
+    multi_title: { hi: "{n} एंट्री एक साथ", mr: "{n} नोंदी एकत्र", en: "{n} entries at once" },
+    save_all: { hi: "हाँ, सब सेव करें", mr: "हो, सर्व सेव्ह करा", en: "Yes, save all" },
+    remind_send: { hi: "WhatsApp पर भेजें", mr: "WhatsApp वर पाठवा", en: "Send on WhatsApp" },
+    brief_btn: { hi: "आज किससे पैसे लेने हैं?", mr: "आज कोणाकडून पैसे घ्यायचे?", en: "Who do I collect from today?" },
+    brief_say: { hi: "आज किससे पैसे लेने हैं", mr: "आज कोणाकडून पैसे घ्यायचे आहेत", en: "who should I remind today" },
+    r_overdue: { hi: "वादा टूटा · {when}", mr: "वचन मोडले · {when}", en: "Promise broken · {when}" },
+    r_today: { hi: "आज देने का वादा", mr: "आज देण्याचे वचन", en: "Promised for today" },
+    r_old: { hi: "{d} दिन से बाकी", mr: "{d} दिवसांपासून बाकी", en: "Owed for {d} days" },
+    age_title: { hi: "बाकी पैसा कितना पुराना है", mr: "बाकी पैसे किती जुने आहेत", en: "How old the money owed is" },
+    age_0: { hi: "7 दिन तक", mr: "7 दिवसांपर्यंत", en: "Up to 7 days" },
+    age_1: { hi: "8–30 दिन", mr: "8–30 दिवस", en: "8–30 days" },
+    age_2: { hi: "31–60 दिन", mr: "31–60 दिवस", en: "31–60 days" },
+    age_3: { hi: "60 दिन से ज़्यादा", mr: "60 दिवसांहून जास्त", en: "Over 60 days" },
+    age_old: { hi: "{amt} एक महीने से ज़्यादा से अटका है", mr: "{amt} एका महिन्याहून जास्त अडकले आहेत", en: "{amt} has been stuck for over a month" },
+    age_fresh: { hi: "कोई पैसा एक महीने से पुराना नहीं। बढ़िया!", mr: "कोणतेही पैसे महिन्याहून जुने नाहीत. छान!", en: "Nothing owed for over a month. Nice." },
+    did_you_mean: { hi: "क्या ये पुराने ग्राहक हैं?", mr: "हे जुने ग्राहक आहेत का?", en: "Is this an existing customer?" },
+    manage: { hi: "नाम ठीक करें / खाते मिलाएँ", mr: "नाव दुरुस्त करा / खाती जोडा", en: "Fix name / merge accounts" },
+    rename: { hi: "सही नाम", mr: "बरोबर नाव", en: "Correct name" },
+    nick: { hi: "दूसरा नाम (जैसे पिंटू)", mr: "दुसरे नाव (उदा. पिंटू)", en: "Nickname (e.g. Pintu)" },
+    nick_help: { hi: "इस नाम से बोलने पर भी यही खाता खुलेगा।", mr: "या नावाने बोलले तरी हेच खाते उघडेल.", en: "Saying this name will also find this account." },
+    nicks: { hi: "दूसरे नाम", mr: "दुसरी नावे", en: "Also called" },
+    add_btn: { hi: "जोड़ें", mr: "जोडा", en: "Add" },
+    merge_help: { hi: "गलत सुने नाम से दो खाते बन गए? इस खाते की सारी एंट्री दूसरे खाते में डालें।", mr: "चुकीच्या नावाने दोन खाती झाली? या खात्यातील सर्व नोंदी दुसऱ्या खात्यात टाका.", en: "A misheard name made two accounts? Move every entry of this one into the other." },
+    merge_pick: { hi: "किस खाते में मिलाएँ?", mr: "कोणत्या खात्यात जोडायचे?", en: "Merge into which account?" },
+    merge_btn: { hi: "मिलाएँ", mr: "जोडा", en: "Merge" },
+    merge_sure: { hi: "पक्का? {a} की सारी एंट्री {b} में चली जाएँगी।", mr: "नक्की? {a} यांच्या सर्व नोंदी {b} मध्ये जातील.", en: "Sure? Every entry of {a} moves to {b}." },
+    set_backup: { hi: "बैकअप", mr: "बॅकअप", en: "Backup" },
+    set_backup_help: { hi: "पूरा खाता एक फ़ाइल में। हफ़्ते में एक बार पेन ड्राइव या Google Drive में रख लें।", mr: "संपूर्ण खाते एका फाइलमध्ये. आठवड्यातून एकदा पेन ड्राइव्ह किंवा Google Drive मध्ये ठेवा.", en: "The whole ledger in one file. Keep a copy on a pen drive or Google Drive once a week." },
+    backup_btn: { hi: "बैकअप डाउनलोड", mr: "बॅकअप डाउनलोड", en: "Download backup" },
     set_privacy_stt: { hi: "इस सर्वर पर आवाज़ की पहचान चालू है: बोलते समय आपकी आवाज़ पहचान सेवा को भेजी जाती है, सेव नहीं होती।", mr: "या सर्व्हरवर आवाज ओळख चालू आहे: बोलताना आवाज ओळख सेवेला पाठवला जातो, सेव्ह होत नाही.", en: "Speech recognition is on for this server: while you speak, your voice is sent to the recognition service. It is not stored." },
   };
   const SPEECH_LANG = { hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
@@ -122,6 +152,10 @@
   function whenLabel(iso) {
     const diff = dayDiff(iso), d = new Date(iso + "T00:00:00");
     return diff >= 0 && diff <= 2 ? REL[S.lang][diff] : `${d.getDate()} ${MONTHS[S.lang][d.getMonth()]}`;
+  }
+  function stampLabel(iso) {           // fits the 54px margin column: "आज" or "6 Dec"
+    const d = new Date(iso + "T00:00:00");
+    return dayDiff(iso) === 0 ? REL[S.lang][0] : `${d.getDate()} ${MONTHS[S.lang][d.getMonth()]}`;
   }
   const inr = (x) => "₹" + Math.round(Math.abs(+x || 0)).toLocaleString("en-IN");
 
@@ -170,13 +204,18 @@
       rec.lang = SPEECH_LANG[S.lang];
       rec.interimResults = true;
       rec.continuous = false;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 3;
       let finalText = "";
+      S.lastAlts = [];
       rec.onresult = (ev) => {
         let interim = "";
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const r = ev.results[i];
-          if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+          if (r.isFinal) {
+            finalText += r[0].transcript;
+            // other readings of the same words; the server keeps the most complete one
+            if (r.length > 1 && r[0].transcript) S.lastAlts = Array.from(r).slice(1, 3).map((a) => (finalText.slice(0, -r[0].transcript.length) + a.transcript).trim());
+          } else interim += r[0].transcript;
         }
         onInterim && onInterim(finalText + interim);
       };
@@ -284,7 +323,7 @@
       const text = await listen({ onInterim: (s) => { $("#heard").textContent = s; } });
       if (!text) { showReply(t("didnt_hear")); return; }
       $("#heard").textContent = "“" + text + "”";
-      await handleText(text);
+      await handleText(text, { alternatives: S.lastAlts });
     } catch (e) {
       if (e.message === "locked") return;
       if (e.message === "not-allowed" || e.message === "audio-capture") showReply(t("mic_denied"));
@@ -302,7 +341,9 @@
     const hint = $("#micHint"); if (hint) hint.textContent = t("thinking");
     let res;
     try {
-      res = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: S.ctx } });
+      const alts = (opts.alternatives || []).filter((a) => a && a !== text).slice(0, 2);
+      res = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: S.ctx, ...(alts.length ? { alternatives: alts } : {}) } });
+      if (res.heard && res.heard !== text && $("#heard")) $("#heard").textContent = "“" + res.heard + "”";
     } catch (e) {
       if (e.message === "locked") return;
       if (e.status && e.status < 500) { showReply(t("didnt_hear")); return; }
@@ -329,6 +370,19 @@
       case "promise":
         S.ctx = null;
         showReply(res.say); refreshHome(); return speak(res.say);
+      case "multi":
+        S.ctx = null;
+        return openMulti(res.entries, res.say);
+      case "sequence":
+        S.ctx = null;
+        for (const part of res.texts) { await handleText(part, { source: S.lastSource }); await waitForSheetClose(); }
+        return;
+      case "remind":
+        S.ctx = null;
+        showReply(res.say, remindHTML(res)); return speak(res.say);
+      case "brief":
+        S.ctx = null;
+        showReply(res.say, briefHTML(res.list)); return speak(res.say);
       case "undone":
         S.ctx = null;
         showReply(res.say); refreshHome(); return speak(res.say);
@@ -360,7 +414,7 @@
       <div class="s-amt num ${e.type}">${inr(e.amount)}</div>
       <span class="tag ${e.type}">${t(e.type)}</span>
       ${e.note ? `<div class="s-note">${esc(e.note)}</div>` : ""}
-      ${e.promise_date && e.type === "credit" ? `<div class="s-promise">📅 ${esc(t("promise_line", { when: whenLabel(e.promise_date) }))}</div>` : ""}
+      ${e.promise_date && e.type === "credit" ? `<div class="s-promise">${ICON.cal}${esc(t("promise_line", { when: whenLabel(e.promise_date) }))}</div>` : ""}
       ${e.transcript ? `<div class="s-heard">${t("heard")}: “${esc(e.transcript)}”</div>` : ""}
     </div>`;
   }
@@ -375,7 +429,9 @@
         <button class="no" id="noBtn">${t("cancel")}</button>
         <button class="yes" id="yesBtn">${t("save")}</button>
       </div>
-      <button class="swap" id="swapBtn">${entry.type === "credit" ? t("swap_to_payment") : t("swap_to_credit")}</button>`;
+      <button class="swap" id="swapBtn">${entry.type === "credit" ? t("swap_to_payment") : t("swap_to_credit")}</button>
+      ${entry.is_new && entry.similar?.length ? `<div class="similar"><div class="lbl">${t("did_you_mean")}</div>
+        ${entry.similar.slice(0, 3).map((c) => `<button class="chipbtn" data-sim="${c.id}">${esc(c.name)} <span class="num">${inr(c.balance)}</span></button>`).join("")}</div>` : ""}`;
     $("#toast").hidden = true;                       // never let the previous entry's Undo bar cover Yes/No
     $("#sheet").hidden = false;
     $("#yesBtn").onclick = () => saveEntry();
@@ -388,6 +444,15 @@
       const r = await api("/api/confirm-text", { method: "POST", body: { entry, lang: S.lang } });
       openConfirm(entry, r.say);
     };
+    card.querySelectorAll("[data-sim]").forEach((b) => b.onclick = async () => {
+      clearTimer(); stopListening();
+      const c = entry.similar.find((x) => String(x.id) === b.dataset.sim);
+      const spoken = entry.name;
+      Object.assign(entry, { customer_id: c.id, name: c.name, is_new: false, similar: [], balance: c.balance });
+      api(`/api/customers/${c.id}/alias`, { method: "POST", body: { alias: spoken } }).catch(() => {});   // learn the nickname
+      const r = await api("/api/confirm-text", { method: "POST", body: { entry, lang: S.lang } });
+      openConfirm(entry, r.say);
+    });
     $("#yesBtn").focus();
     await speak(sayText);
     if (S.pendingEntry !== entry) return;
@@ -451,6 +516,74 @@
   $("#sheet").addEventListener("click", (ev) => { if (ev.target.id === "sheet") { S.pendingEntry = null; clearTimer(); stopListening(); closeSheet(); } });
   addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#sheet").hidden) { S.pendingEntry = null; clearTimer(); stopListening(); closeSheet(); } });
 
+  // ------------------------------------------------------------ several entries in one sentence
+  async function openMulti(entries, sayText) {
+    const token = { multi: entries };
+    S.pendingEntry = token;
+    const card = $("#sheetCard");
+    const typ = (e) => `<span class="tag ${e.type}">${t(e.type)}</span>`;
+    card.innerHTML = `<div class="sheet-q">${t("multi_title", { n: entries.length })}</div>
+      <ul class="multi">${entries.map((e) => `<li><span class="who">${esc(e.name)}${e.is_new ? ` <small class="newbadge">${t("new_cust")}</small>` : ""}${e.promise_date ? `<small>${esc(t("promise_line", { when: whenLabel(e.promise_date) }))}</small>` : ""}</span>
+        <span class="m-amt num ${e.type}">${inr(e.amount)}</span>${typ(e)}</li>`).join("")}</ul>
+      <div class="countdown" aria-hidden="true"><i id="cd"></i></div>
+      <div class="listen-note">${t("say_haan")}</div>
+      <div class="sheet-actions">
+        <button class="no" id="noBtn">${t("cancel")}</button>
+        <button class="yes" id="yesBtn">${t("save_all")}</button>
+      </div>`;
+    $("#toast").hidden = true;
+    $("#sheet").hidden = false;
+    const save = async () => {
+      if (S.pendingEntry !== token) return;
+      S.pendingEntry = null; clearTimer(); stopListening(); closeSheet();
+      try {
+        const r = await api("/api/entries/batch", { method: "POST", body: { lang: S.lang, entries: entries.map((e) => ({
+          customer_id: e.customer_id, name: e.name, amount: e.amount, type: e.type, note: e.note,
+          transcript: e.transcript, lang: S.lang, source: S.lastSource || "voice",
+          promise_date: e.type === "credit" ? (e.promise_date || null) : null })) } });
+        showReply(r.say);
+        toast(r.say, async () => {
+          for (const x of r.entries) await api(`/api/entries/${x.id}/cancel`, { method: "POST" });
+          showReply(t("undone")); refreshAll();
+        });
+        refreshAll(); speak(r.say);
+      } catch (err) { if (err.message !== "locked") showReply(t("didnt_hear")); }
+    };
+    $("#yesBtn").onclick = save;
+    $("#noBtn").onclick = () => rejectEntry();
+    $("#yesBtn").focus();
+    await speak(sayText);
+    if (S.pendingEntry !== token) return;
+    // same 5 s auto-save and "haan / nahi" as a single entry
+    clearTimer();
+    const bar = $("#cd"); const total = 5000; const start = Date.now();
+    S.timer = setInterval(() => {
+      const left = Math.max(0, total - (Date.now() - start));
+      if (bar) bar.style.width = (left / total * 100) + "%";
+      if (left <= 0) { clearTimer(); save(); }
+    }, 100);
+    if (!SR) return;
+    try {
+      const text = await listen({ short: true });
+      if (S.pendingEntry !== token || !text) return;
+      const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm" } } });
+      if (r.kind === "yes") save(); else if (r.kind === "no") rejectEntry(r.say);
+    } catch (_) { /* countdown still runs */ }
+  }
+
+  const waIcon = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-1.7-1.7l.8-1-1-2z"/></svg>`;
+  function remindHTML(r) {
+    return `<a class="btn wa" href="${esc(r.whatsapp_url)}" target="_blank" rel="noopener noreferrer">${waIcon}${t("remind_send")}</a>
+      <a class="reply-link" href="#/c/${r.customer_id}">${esc(r.name)} →</a>`;
+  }
+  function reasonLabel(x) {
+    return x.reason === "overdue" ? t("r_overdue", { when: whenLabel(x.promise_date) }) : x.reason === "today" ? t("r_today") : t("r_old", { d: x.days });
+  }
+  function briefHTML(list) {
+    return `<ul class="brief">${list.map((x) => `<li><a href="#/c/${x.customer_id}"><b>${esc(x.name)}</b>
+      <small class="r-${x.reason}">${esc(reasonLabel(x))}</small></a><span class="num">${inr(x.balance)}</span></li>`).join("")}</ul>`;
+  }
+
   // ------------------------------------------------------------ choose sheet
   async function openChoose(res) {
     const card = $("#sheetCard");
@@ -484,13 +617,21 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, 30000); // 30s undo window
   }
-  function showReply(msg) {
+  function showReply(msg, extraHTML) {
     const el = $("#reply"); if (!el) return;
-    el.textContent = msg; el.hidden = !msg;
+    el.innerHTML = msg ? `<p>${esc(msg)}</p>${extraHTML || ""}` : "";
+    el.hidden = !msg;
   }
 
   // ------------------------------------------------------------ views
-  const micSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>`;
+  const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    mic: svg(`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>`),
+    cal: svg(`<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>`),
+    bell: svg(`<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>`),
+    lock: svg(`<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`),
+    down: svg(`<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>`),
+  };
 
   function when(ts) {
     const d = new Date(ts.replace(" ", "T"));
@@ -521,27 +662,36 @@
         <p>${t("demo_banner")}</p>
         <button class="btn ghost" id="demoClear">${t("demo_clear")}</button>
       </section>` : "";
-    $("#view").innerHTML = `${welcome}${demo}
-      <section class="today" aria-label="today">
-        <div><div class="lbl">${t("today_given")}</div><div class="amt credit num" id="tGiven">—</div></div>
-        <div><div class="lbl">${t("today_got")}</div><div class="amt payment num" id="tGot">—</div></div>
-      </section>
-      <p class="pending-line" id="pendingLine"></p>
-      <section class="mic-wrap">
-        <button class="mic" id="mic" aria-label="${t("tap")}" aria-pressed="false">${micSVG}</button>
-        <div class="mic-hint" id="micHint">${t("tap")}</div>
-        <div class="heard" id="heard"></div>
-        <div class="examples">${UI.examples[S.lang]}</div>
-        <form class="typebox" id="typeForm" autocomplete="off">
-          <input id="typeInput" maxlength="300" placeholder="${t("type_here")}" aria-label="${t("type_here")}">
-          <button>${t("go")}</button>
-        </form>
-      </section>
-      <div class="reply" id="reply" hidden role="status"></div>
-      <section class="promises" id="promises" hidden></section>
-      <h2>${t("recent")}</h2>
-      <ul class="ledger" id="recent"></ul>`;
+    $("#view").innerHTML = `<div class="home">
+      <div class="col-speak">
+        <section class="today" aria-label="today">
+          <div><div class="lbl">${t("today_given")}</div><div class="amt credit num" id="tGiven">—</div></div>
+          <div><div class="lbl">${t("today_got")}</div><div class="amt payment num" id="tGot">—</div></div>
+        </section>
+        <p class="pending-line" id="pendingLine"></p>
+        <section class="mic-wrap">
+          <button class="mic" id="mic" aria-label="${t("tap")}" aria-pressed="false">${ICON.mic}</button>
+          <div class="mic-hint" id="micHint">${t("tap")}</div>
+          <div class="heard" id="heard" aria-live="polite"></div>
+          <div class="reply" id="reply" hidden role="status"></div>
+          <div class="examples">${UI.examples[S.lang]}</div>
+          <form class="typebox" id="typeForm" autocomplete="off">
+            <input id="typeInput" maxlength="300" placeholder="${t("type_here")}" aria-label="${t("type_here")}">
+            <button>${t("go")}</button>
+          </form>
+        </section>
+        ${welcome}
+      </div>
+      <div class="col-ledger">
+        <button class="brief-btn" id="briefBtn">${ICON.bell}<span>${t("brief_btn")}</span></button>
+        <section class="promises" id="promises" hidden></section>
+        <section class="aging" id="aging" hidden></section>
+        <h2>${t("recent")}</h2>
+        <ul class="ledger" id="recent"></ul>
+        ${demo}
+      </div></div>`;
     $("#mic").onclick = onMic;
+    $("#briefBtn").onclick = () => { $("#heard").textContent = ""; handleText(t("brief_say"), { source: "typed" }); };
     if ($("#welcomeOk")) $("#welcomeOk").onclick = () => { localStorage.setItem("bk_welcomed", "1"); $("#welcome").remove(); };
     if ($("#demoClear")) $("#demoClear").onclick = () => demoClearFlow($("#demoBanner"));
     $("#typeForm").onsubmit = (ev) => {
@@ -575,10 +725,22 @@
       if (box) {
         box.hidden = !s.promises.length;
         box.innerHTML = s.promises.length ? `<h2>${t("promises_title")}</h2><ul class="ledger plist">${s.promises.map((x) => `
-          <li><a class="who" href="#/c/${x.customer_id}">${esc(x.name)}
-              <small class="chip c-${x.state}">${x.state === "overdue" ? t("p_overdue") + " · " + esc(whenLabel(x.promise_date)) : x.state === "today" ? t("p_today") : esc(whenLabel(x.promise_date))}</small></a>
+          <li class="p-${x.state}"><span class="when stamp">${esc(stampLabel(x.promise_date))}</span>
+            <a class="who" href="#/c/${x.customer_id}">${esc(x.name)}
+              <small class="chip c-${x.state}">${x.state === "overdue" ? t("p_overdue") : x.state === "today" ? t("p_today") : t("p_upcoming")}</small></a>
             <span class="val num credit">${inr(x.balance)}</span></li>`).join("")}</ul>` : "";
       }
+      const ag = $("#aging");
+      if (ag && s.aging && s.outstanding > 0) {
+        const parts = [["d0_7", 0], ["d8_30", 1], ["d31_60", 2], ["d61", 3]];
+        const total = parts.reduce((a, [k]) => a + (s.aging[k] || 0), 0) || 1;
+        ag.hidden = false;
+        ag.innerHTML = `<h2>${t("age_title")}</h2>
+          <div class="agebar" role="img" aria-label="${esc(t("age_title"))}">${parts.map(([k, i]) => s.aging[k] > 0 ? `<i class="a${i}" data-w="${(s.aging[k] / total * 100).toFixed(2)}"></i>` : "").join("")}</div>
+          <ul class="agekey">${parts.map(([k, i]) => `<li><i class="a${i}"></i>${t("age_" + i)} <b class="num">${inr(s.aging[k] || 0)}</b></li>`).join("")}</ul>
+          <p class="age-line ${s.aging.old_total > 0 ? "warn" : ""}">${s.aging.old_total > 0 ? esc(t("age_old", { amt: inr(s.aging.old_total) })) : t("age_fresh")}</p>`;
+        ag.querySelectorAll(".agebar i").forEach((el) => { el.style.width = el.dataset.w + "%"; });   // CSSOM, allowed by the CSP
+      } else if (ag) ag.hidden = true;
       $("#recent").innerHTML = s.recent.length ? s.recent.map((e) => rowHTML(e)).join("") : `<li class="empty empty-row">${t("no_entries")}</li>`;
     } catch (_) { /* offline: keep what is shown */ }
   }
@@ -605,26 +767,59 @@
       <div class="cust-head">
         <h1>${esc(c.name)}</h1>
         <div class="bal num ${due ? "due" : "clear"}">${due ? inr(c.balance) : (c.balance < 0 ? t("advance") + " " + inr(c.balance) : t("clear"))}</div>
-        ${due ? `<div class="lbl">${t("owes")}</div>` : ""}
+        ${due ? `<div class="lbl">${t("owes")}${c.oldest_due_days > 7 ? " · " + esc(t("r_old", { d: c.oldest_due_days })) : ""}</div>` : ""}
       </div>
       <div class="actions">
-        ${due ? `<a class="btn wa" href="${esc(c.whatsapp_url)}" target="_blank" rel="noopener noreferrer">💬 ${t("remind")}</a>` : ""}
+        ${due ? `<a class="btn wa" href="${esc(c.whatsapp_url)}" target="_blank" rel="noopener noreferrer">${waIcon}${t("remind")}</a>` : ""}
       </div>
       ${due ? `<section class="promise-box" aria-label="${t("set_when")}">
         <div class="lbl">${t("set_when")}</div>
-        ${c.promise_date ? `<div class="p-now ${dayDiff(c.promise_date) < 0 ? "overdue" : ""}">📅 ${esc(t("promise_line", { when: whenLabel(c.promise_date) }))}${dayDiff(c.promise_date) < 0 ? " · " + t("p_overdue") : ""}</div>` : ""}
+        ${c.promise_date ? `<div class="p-now ${dayDiff(c.promise_date) < 0 ? "overdue" : ""}">${ICON.cal}${esc(t("promise_line", { when: whenLabel(c.promise_date) }))}${dayDiff(c.promise_date) < 0 ? " · " + t("p_overdue") : ""}</div>` : ""}
         <form class="set-row" id="promiseForm">
           <input type="date" id="pDate" required min="${new Date().toLocaleDateString("en-CA")}" value="${esc(c.promise_date || "")}" aria-label="${t("set_when")}">
           <button class="btn ghost">${t("save_phone")}</button>
           ${c.promise_date ? `<button type="button" class="btn ghost" id="pClear">${t("clear_promise")}</button>` : ""}
         </form></section>` : ""}
+      ${c.aliases?.length ? `<p class="aliases">${t("nicks")}: ${c.aliases.map(esc).join(", ")}</p>` : ""}
       <form class="phone" id="phoneForm">
         <input id="phone" inputmode="tel" maxlength="20" pattern="\\+?[0-9][0-9 \\-]{6,18}" placeholder="${t("phone")}" value="${esc(c.phone || "")}" aria-label="${t("phone")}">
         <button class="btn ghost">${t("save_phone")}</button>
       </form>
       <h2>${t("history")}</h2>
-      <ul class="ledger">${c.entries.map((e) => rowHTML(e, false)).join("") || `<li class="empty empty-row">—</li>`}</ul>`;
+      <ul class="ledger">${c.entries.map((e) => rowHTML(e, false)).join("") || `<li class="empty empty-row">—</li>`}</ul>
+      <details class="manage"><summary>${t("manage")}</summary>
+        <form class="set-row" id="renameForm"><input id="renameIn" maxlength="60" value="${esc(c.name)}" aria-label="${t("rename")}"><button class="btn ghost">${t("save_phone")}</button></form>
+        <p class="help">${t("nick_help")}</p>
+        <form class="set-row" id="nickForm"><input id="nickIn" maxlength="60" placeholder="${t("nick")}" aria-label="${t("nick")}"><button class="btn ghost">${t("add_btn")}</button></form>
+        <p class="help">${t("merge_help")}</p>
+        <form class="set-row" id="mergeForm"><select id="mergeSel" aria-label="${t("merge_pick")}"><option value="">${t("merge_pick")}</option></select><button class="btn ghost">${t("merge_btn")}</button></form>
+        <div class="set-msg" id="manageMsg" role="status"></div>
+      </details>`;
     $("#backBtn").onclick = () => history.back();
+    $("#renameForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const v = $("#renameIn").value.trim(); if (!v || v === c.name) return;
+      try { await api(`/api/customers/${id}`, { method: "PATCH", body: { name: v } }); viewCustomer(id); } catch (_) {}
+    };
+    $("#nickForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const v = $("#nickIn").value.trim(); if (!v) return;
+      try { await api(`/api/customers/${id}/alias`, { method: "POST", body: { alias: v } }); viewCustomer(id); } catch (_) {}
+    };
+    $("#view").querySelector(".manage").addEventListener("toggle", async (ev) => {
+      if (!ev.target.open || $("#mergeSel").options.length > 1) return;
+      const list = await api("/api/customers");
+      $("#mergeSel").insertAdjacentHTML("beforeend", list.filter((x) => String(x.id) !== String(id))
+        .sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${x.id}">${esc(x.name)} · ${inr(x.balance)}</option>`).join(""));
+    });
+    $("#mergeForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const sel = $("#mergeSel"); const into = sel.value; if (!into) return;
+      const target = sel.options[sel.selectedIndex].text.split(" · ")[0];
+      const m = $("#manageMsg");
+      if (m.dataset.confirm !== into) { m.dataset.confirm = into; m.textContent = t("merge_sure", { a: c.name, b: target }); m.classList.add("err"); return; }
+      try { await api(`/api/customers/${id}/merge`, { method: "POST", body: { into: +into } }); location.hash = `#/c/${into}`; } catch (_) {}
+    };
     $("#phoneForm").onsubmit = async (ev) => {
       ev.preventDefault();
       try {
@@ -650,7 +845,7 @@
     document.querySelector(".tabs").hidden = true;
     let pin = "";
     $("#view").innerHTML = `<section class="lock">
-      <h1>🔒 ${t("lock_title")}</h1>
+      <h1>${ICON.lock}${t("lock_title")}</h1>
       <div class="dots" id="dots" aria-hidden="true"></div>
       <div class="lock-msg" id="lockMsg" role="alert"></div>
       <div class="keypad">
@@ -697,7 +892,7 @@
         <div class="set-msg" id="shopMsg" role="status"></div>
       </section>
       <section class="set-block">
-        <h3>🔒 ${t("set_pin")}</h3><p>${s.pin_enabled ? t("set_pin_on") : t("set_pin_off")}</p>
+        <h3>${t("set_pin")}</h3><p>${s.pin_enabled ? t("set_pin_on") : t("set_pin_off")}</p>
         <form class="set-row" id="pinForm">
           ${s.pin_enabled ? `<input id="curPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="${t("cur_pin")}" aria-label="${t("cur_pin")}">` : ""}
           <input id="newPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="${t("new_pin")}" aria-label="${t("new_pin")}">
@@ -708,7 +903,11 @@
       </section>
       <section class="set-block">
         <h3>${t("set_export")}</h3><p>${t("set_export_help")}</p>
-        <a class="btn ghost" href="/api/export.csv" download>⬇ ${t("export_btn")}</a>
+        <a class="btn ghost" href="/api/export.csv" download>${ICON.down}${t("export_btn")}</a>
+      </section>
+      <section class="set-block">
+        <h3>${t("set_backup")}</h3><p>${t("set_backup_help")}</p>
+        <a class="btn ghost" href="/api/backup" download>${ICON.down}${t("backup_btn")}</a>
       </section>
       ${s.demo ? `<section class="set-block" id="demoBlock"><h3>${t("demo_banner")}</h3>
         <button class="btn ghost" id="demoClear2">${t("demo_clear")}</button></section>` : ""}
@@ -754,7 +953,10 @@
   // ------------------------------------------------------------ router + chrome
   function router() {
     stopListening();
+    // leaving the screen (e.g. the phone's Back button) while a card is open means "don't save it"
+    if (!$("#sheet").hidden) { S.pendingEntry = null; clearTimer(); closeSheet(); }
     const h = location.hash || "#/";
+    $("#view").dataset.view = h.startsWith("#/c/") ? "cust" : h === "#/customers" ? "list" : h === "#/settings" ? "settings" : "home";
     document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("on",
       (a.dataset.tab === "home" && (h === "#/" || h === "")) || (a.dataset.tab === "settings" && h === "#/settings") ||
       (a.dataset.tab === "customers" && (h === "#/customers" || h.startsWith("#/c/")))));

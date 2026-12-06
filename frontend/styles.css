@@ -203,3 +203,93 @@ h2 { font-size: 20px; margin: 22px 0 6px; }
 .welcome li { margin: 4px 0; }
 .demo-banner { border: 1.5px dashed var(--rule); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; }
 .demo-banner p { margin: 0 0 8px; color: var(--muted); font-size: 16px; }
+
+/* ---------------------------------------------------------------- v1.3 */
+.ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.mic .ico { width: 76px; height: 76px; }
+.tabs .ti { width: 24px; height: 24px; margin-bottom: 2px; }
+.lock h1 { display: flex; align-items: center; gap: 8px; }
+.s-promise, .p-now { display: flex; align-items: center; gap: 6px; }
+.btn .ico { width: 20px; height: 20px; }
+
+/* the live transcript is the feedback while listening: make it readable from a step back */
+.heard { font-size: 21px; color: var(--ink); font-weight: 600; max-width: 26ch; }
+.mic.listening + .mic-hint + .heard:empty::before { content: "…"; color: var(--muted); }
+
+/* reply area can now carry an action */
+.reply p { margin: 0; }
+.reply .btn { margin-top: 10px; }
+.reply-link { display: inline-block; margin: 10px 0 0 12px; color: var(--bahi); font-weight: 600; text-decoration: none; }
+.mic-wrap .reply { width: 100%; margin: 0; }
+.brief { list-style: none; margin: 10px 0 0; padding: 0; }
+.brief li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #F1DFB2; }
+.brief a { color: inherit; text-decoration: none; display: grid; }
+.brief small { font-size: 14px; color: var(--muted); }
+.brief .r-overdue { color: var(--credit); font-weight: 600; }
+.brief .num { font-weight: 800; color: var(--credit); }
+
+/* "who do I collect from today" */
+.brief-btn { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; margin: 0 0 4px;
+  background: #FFF8E8; border: 1.5px solid var(--haldi); color: var(--ink); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 18px; }
+.brief-btn .ico { color: #8A5A00; width: 22px; height: 22px; }
+
+/* promises: the margin column holds the date, like a dated line in the bahi */
+.plist li { grid-template-columns: 54px 1fr auto; padding-left: 0; }
+.ledger .stamp { font-size: 13px; font-weight: 600; color: var(--muted); }
+.plist li.p-overdue .stamp { color: var(--credit); }
+.plist li.p-today .stamp { color: #8A5A00; }
+
+/* money age */
+.aging h2 { margin-top: 18px; }
+.agebar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--rule); gap: 2px; }
+.agebar i { display: block; height: 100%; min-width: 4px; }
+.a0 { background: #E9C46A; } .a1 { background: #D98C3A; } .a2 { background: #B3261E; } .a3 { background: #6E1218; }
+.agekey { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 15px; color: var(--muted); }
+.agekey li { display: flex; align-items: center; gap: 6px; }
+.agekey li b { margin-left: auto; color: var(--ink); }
+.agekey i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.age-line { margin: 8px 0 0; font-size: 16px; color: var(--payment); font-weight: 600; }
+.age-line.warn { color: var(--credit); }
+
+/* several entries in one go */
+.multi { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--rule); }
+.multi li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1.5px solid var(--rule); }
+.multi .who { font-weight: 800; font-size: 20px; display: grid; }
+.multi .who small { font-weight: 600; font-size: 14px; color: #8A5A00; }
+.multi .m-amt { font-weight: 800; font-size: 24px; }
+.m-amt.credit { color: var(--credit); } .m-amt.payment { color: var(--payment); }
+.multi .tag { font-size: 14px; }
+
+/* "is this an existing customer?" on a new-customer card */
+.similar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.similar .lbl { width: 100%; }
+.chipbtn { border: 1.5px solid var(--rule); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 600; }
+.chipbtn .num { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+/* customer page */
+.aliases { color: var(--muted); font-size: 15px; margin: -4px 0 10px; }
+.manage { margin-top: 18px; border-top: 1.5px solid var(--rule); padding-top: 10px; }
+.manage summary { cursor: pointer; font-weight: 600; color: var(--bahi); padding: 6px 0; }
+.manage .help { color: var(--muted); font-size: 15px; margin: 12px 0 6px; }
+.manage form { margin-top: 8px; }
+.manage select { flex: 1; min-width: 0; border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 12px; font: inherit; background: #fff; }
+
+/* laptop at the counter (and the judges' screen): speak on the left, the ledger on the right */
+@media (min-width: 960px) {
+  main { max-width: 1120px; padding: 24px 32px; }
+  .home { display: grid; grid-template-columns: minmax(380px, 440px) 1fr; gap: 40px; align-items: start; }
+  .col-speak { position: sticky; top: 16px; }
+  .col-ledger > h2:first-of-type, .promises h2 { margin-top: 18px; }
+  .tabs { left: 50%; right: auto; transform: translateX(-50%); width: 420px; bottom: 14px; border: 1.5px solid var(--rule);
+    border-radius: 18px; box-shadow: 0 8px 24px rgba(31,42,68,.12); padding-bottom: 0; }
+  body { padding-bottom: 96px; }
+  .toast { bottom: 96px; }
+  .sheet { align-items: center; }
+  .sheet-card { border-radius: 22px; }
+}
+.heard { min-height: 0; }
+.heard:empty { display: none; }
+.mic.listening ~ .heard:empty { display: block; }
+.mic-wrap { gap: 12px; }
+@media (min-width: 960px) { main[data-view="cust"], main[data-view="list"], main[data-view="settings"] { max-width: 760px; } }
+.typebox input { min-width: 0; }
