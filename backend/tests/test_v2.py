@@ -167,3 +167,18 @@ def test_https_links_when_cookie_secure(client, monkeypatch):
     monkeypatch.setenv("COOKIE_SECURE", "true")
     c = add(client, "Mohan", 200)["customer"]
     assert client.get(f"/api/customers/{c['id']}").json()["statement_url"].startswith("https://testserver/s/")
+
+
+def test_upi_id_env_fallback(monkeypatch):
+    from app import main
+    old = main.db.get_setting("upi_id")
+    main.db.set_setting("upi_id", None)
+    try:
+        monkeypatch.setenv("UPI_ID", "shop@okaxis")
+        assert main.upi_id() == "shop@okaxis"
+        monkeypatch.setenv("UPI_ID", "not a vpa")
+        assert main.upi_id() is None
+        main.db.set_setting("upi_id", "mine@okicici")
+        assert main.upi_id() == "mine@okicici"
+    finally:
+        main.db.set_setting("upi_id", old)
