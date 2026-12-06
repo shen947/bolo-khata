@@ -151,6 +151,36 @@ T = {
         "mr": "{name} यांचे काही बाकी नाही.",
         "en": "{name} owes nothing, so there is nothing to promise.",
     },
+    "multi_confirm": {
+        "hi": "{n} एंट्री: {list}। सही है?",
+        "mr": "{n} नोंदी: {list}. बरोबर आहे?",
+        "en": "{n} entries: {list}. Is that right?",
+    },
+    "saved_many": {
+        "hi": "{n} एंट्री सेव हो गईं।",
+        "mr": "{n} नोंदी सेव्ह झाल्या.",
+        "en": "Saved {n} entries.",
+    },
+    "remind_ready": {
+        "hi": "{name} का {bal} रुपये बाकी है। WhatsApp संदेश तैयार है, भेजें दबाइए।",
+        "mr": "{name} यांचे {bal} रुपये बाकी. WhatsApp संदेश तयार आहे, पाठवा दाबा.",
+        "en": "{name} owes {bal} rupees. The WhatsApp message is ready, tap send.",
+    },
+    "remind_nodue": {
+        "hi": "{name} का कुछ बाकी नहीं है, याद दिलाने की ज़रूरत नहीं।",
+        "mr": "{name} यांचे काही बाकी नाही, आठवण नको.",
+        "en": "{name} owes nothing, so there is nothing to remind.",
+    },
+    "brief": {
+        "hi": "आज {n} लोगों से पैसे लेने हैं, कुल {amt} रुपये। पहले: {list}।",
+        "mr": "आज {n} जणांकडून पैसे घ्यायचे आहेत, एकूण {amt} रुपये. आधी: {list}.",
+        "en": "Collect from {n} people today, {amt} rupees in all. Start with {list}.",
+    },
+    "brief_none": {
+        "hi": "आज किसी का वादा या पुराना बाकी नहीं है। बढ़िया!",
+        "mr": "आज कोणाचे वचन किंवा जुनी बाकी नाही. छान!",
+        "en": "No promises due and no old balances today. Nice.",
+    },
     "reminder_overdue": {
         "hi": "नमस्ते {name} जी, {shop} पर आपका ₹{bal} बाकी है। आपने {when} तक देने को कहा था। कृपया जमा कर दीजिए। धन्यवाद 🙏",
         "mr": "नमस्कार {name}, {shop} येथे आपले ₹{bal} बाकी आहेत. आपण {when} पर्यंत देण्याचे सांगितले होते. कृपया जमा करावे. धन्यवाद 🙏",

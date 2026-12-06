@@ -1,4 +1,5 @@
 import os
+import tempfile
 import random
 import sqlite3
 import threading
@@ -49,6 +50,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS aliases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  alias TEXT NOT NULL,
+  key TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_aliases_customer ON aliases(customer_id);
 CREATE INDEX IF NOT EXISTS idx_entries_customer ON entries(customer_id);
 CREATE INDEX IF NOT EXISTS idx_entries_created ON entries(created_at);
 """
@@ -160,6 +169,51 @@ def update_customer(cid, name=None, phone=None):
     return get_customer(cid)
 
 
+def aliases(cid):
+    return [r["alias"] for r in get().execute("SELECT alias FROM aliases WHERE customer_id=? ORDER BY id", (cid,))]
+
+
+def add_alias(cid, alias):
+    """Teach the ledger a nickname ("Pintu" is Ramesh Patil). Idempotent."""
+    con = get()
+    key = name_key(alias)
+    if not key:
+        return aliases(cid)
+    with _lock:
+        c = con.execute("SELECT key FROM customers WHERE id=?", (cid,)).fetchone()
+        dup = con.execute("SELECT 1 FROM aliases WHERE customer_id=? AND key=?", (cid, key)).fetchone()
+        if c and c["key"] != key and not dup:
+            con.execute("INSERT INTO aliases(customer_id, alias, key, created_at) VALUES (?,?,?,?)",
+                        (cid, alias.strip(), key, now()))
+            con.execute("INSERT INTO audit(customer_id, action, detail, at) VALUES (?,?,?,?)",
+                        (cid, "alias_added", alias, now()))
+            con.commit()
+    return aliases(cid)
+
+
+def merge_customers(src, dst):
+    """Move every entry of `src` onto `dst` (a duplicate made by a misheard name), keep
+    the old name as a nickname, and remove `src`. Nothing is lost: the audit keeps the move."""
+    con = get()
+    with _lock:
+        a, b = get_customer(src), get_customer(dst)
+        n = con.execute("UPDATE entries SET customer_id=? WHERE customer_id=?", (dst, src)).rowcount
+        con.execute("UPDATE aliases SET customer_id=? WHERE customer_id=?", (dst, src))
+        con.execute("UPDATE audit SET customer_id=? WHERE customer_id=?", (dst, src))
+        if not b["phone"] and a["phone"]:
+            con.execute("UPDATE customers SET phone=? WHERE id=?", (a["phone"], dst))
+        promises = [x for x in (a["promise_date"], b["promise_date"]) if x]
+        con.execute("UPDATE customers SET promise_date=? WHERE id=?", (min(promises) if promises else None, dst))
+        con.execute("DELETE FROM customers WHERE id=?", (src,))
+        if name_key(a["name"]) != name_key(b["name"]):
+            con.execute("INSERT INTO aliases(customer_id, alias, key, created_at) VALUES (?,?,?,?)",
+                        (dst, a["name"], name_key(a["name"]), now()))
+        con.execute("INSERT INTO audit(customer_id, action, detail, at) VALUES (?,?,?,?)",
+                    (dst, "customers_merged", f"{a['name']} (#{src}) -> {b['name']} (#{dst}), {n} entries", now()))
+        con.commit()
+    return get_customer(dst)
+
+
 def set_promise(cid, date_iso):
     """date_iso: 'YYYY-MM-DD' or None to clear."""
     con = get()
@@ -185,12 +239,21 @@ def _score(spoken_key, cust_key):
     return full
 
 
+def _alias_keys():
+    out = {}
+    for r in get().execute("SELECT customer_id, key FROM aliases"):
+        out.setdefault(r["customer_id"], []).append(r["key"])
+    return out
+
+
 def match_customers(name):
-    """Return (status, matches) where status is exact|ambiguous|new."""
+    """Return (status, matches) where status is exact|ambiguous|new.
+    A customer matches on their name or on any nickname the shop has taught it."""
     k = name_key(name)
     scored = []
+    akeys = _alias_keys()
     for c in list_customers():
-        s = _score(k, name_key(c["name"]))
+        s = max([_score(k, name_key(c["name"]))] + [_score(k, a) for a in akeys.get(c["id"], [])])
         if s >= 0.72:
             scored.append((s, c))
     scored.sort(key=lambda x: -x[0])
@@ -271,8 +334,66 @@ def summary():
         "customers_due": sum(1 for c in custs if c["balance"] > 0),
         "customers_total": len(custs),
         "stale_due": sum(1 for c in custs if c["balance"] > 0 and (c["last_at"] or "") < overdue_cut),
+        "aging": aging()[0],
         "recent": recent_entries(8),
     }
+
+
+def aging(today=None):
+    """How old is the money that is still owed? Payments clear a customer's oldest credit
+    first (FIFO), so what is left is the most recent credit. Returns bucket totals and,
+    per customer, the age in days of their oldest unpaid rupee."""
+    today = today or datetime.now().date()
+    left = {}                       # customer_id -> [[date, amount_left], ...] oldest first
+    for r in get().execute("""SELECT customer_id, amount, type, substr(created_at,1,10) AS d FROM entries
+                              WHERE status='active' ORDER BY created_at, id"""):
+        q = left.setdefault(r["customer_id"], [])
+        if r["type"] == "credit":
+            q.append([r["d"], float(r["amount"])])
+            continue
+        pay = float(r["amount"])
+        while pay > 0 and q:
+            take = min(pay, q[0][1])
+            q[0][1] -= take
+            pay -= take
+            if q[0][1] <= 0.005:
+                q.pop(0)
+    buckets = {"d0_7": 0.0, "d8_30": 0.0, "d31_60": 0.0, "d61": 0.0}
+    oldest = {}
+    for cid, q in left.items():
+        for d, amt in q:
+            age = (today - datetime.fromisoformat(d).date()).days
+            oldest[cid] = max(oldest.get(cid, 0), age)
+            key = "d0_7" if age <= 7 else "d8_30" if age <= 30 else "d31_60" if age <= 60 else "d61"
+            buckets[key] += amt
+    buckets = {k: round(v, 2) for k, v in buckets.items()}
+    buckets["old_total"] = round(buckets["d31_60"] + buckets["d61"], 2)
+    return buckets, oldest
+
+
+def brief(limit=8):
+    """Who to collect from today, most urgent first: broken promises, promises due today,
+    then money owed for 30+ days (oldest first)."""
+    today = datetime.now().date().isoformat()
+    _, oldest = aging()
+    rows = []
+    for c in list_customers():
+        if c["balance"] <= 0:
+            continue
+        age = oldest.get(c["id"], 0)
+        p = c.get("promise_date")
+        if p and p < today:
+            reason, rank = "overdue", (0, p)
+        elif p == today:
+            reason, rank = "today", (1, "")
+        elif age > 30:
+            reason, rank = "old", (2, -age)
+        else:
+            continue
+        rows.append(({"customer_id": c["id"], "name": c["name"], "balance": c["balance"], "reason": reason,
+                      "promise_date": p, "days": age, "phone": c["phone"]}, rank))
+    rows.sort(key=lambda x: (x[1][0], x[1][1], -x[0]["balance"]))
+    return [r for r, _ in rows][:limit]
 
 
 def today_credit_customers():
@@ -335,6 +456,28 @@ def export_rows():
             """SELECT e.id, e.created_at, c.name AS customer, c.phone, e.type, e.amount, e.note, e.status,
                       e.cancelled_at, e.lang, e.source
                FROM entries e JOIN customers c ON c.id=e.customer_id ORDER BY e.created_at, e.id""")]
+
+
+def backup_bytes():
+    """A consistent copy of the whole ledger as an SQLite file (safe while the app is running).
+    Login sessions are dropped from the copy; the PIN stays hashed."""
+    fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    try:
+        dst = sqlite3.connect(path)
+        with _lock:
+            get().backup(dst)
+        dst.execute("DELETE FROM sessions")
+        dst.commit()
+        dst.execute("PRAGMA journal_mode = DELETE")
+        dst.execute("VACUUM")
+        dst.close()
+        with open(path, "rb") as f:
+            data = f.read()
+    finally:
+        os.remove(path)
+    add_audit("backup_downloaded", f"{len(data)} bytes")
+    return data
 
 
 def add_audit(action, detail=None):

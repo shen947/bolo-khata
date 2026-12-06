@@ -6,7 +6,7 @@ import re
 import urllib.parse
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
-from typing import Literal, Optional
+from typing import List, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,10 +16,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import db, llm, security, stt
-from .parser import parse
+from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 FRONTEND = os.getenv("FRONTEND_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
 DOCS = os.getenv("ENABLE_API_DOCS", "false").lower() == "true"
@@ -81,6 +81,17 @@ class InterpretIn(BaseModel):
     text: str = Field(..., min_length=1, max_length=300)
     lang: Lang = "hi"
     context: Optional[Context] = None
+    # other readings the speech recogniser offered for the same audio (best first)
+    alternatives: Optional[List[str]] = Field(None, max_length=5)
+
+    @field_validator("alternatives")
+    @classmethod
+    def _alts(cls, v):
+        if v is None:
+            return v
+        if any(not isinstance(x, str) or len(x) > 300 for x in v):
+            raise ValueError("each alternative must be at most 300 characters")
+        return v
 
 
 class EntryIn(BaseModel):
@@ -134,6 +145,19 @@ class CustomerIn(BaseModel):
         if not PHONE_RE.match(v.strip()):
             raise ValueError("phone must be 7-15 digits")
         return v.strip()
+
+
+class BatchIn(BaseModel):
+    entries: List[EntryIn] = Field(..., min_length=1, max_length=8)
+    lang: Lang = "hi"
+
+
+class AliasIn(BaseModel):
+    alias: str = Field(..., min_length=1, max_length=60)
+
+
+class MergeIn(BaseModel):
+    into: int = Field(..., gt=0)
 
 
 class ConfirmEntry(Context):
@@ -276,6 +300,15 @@ def export_csv():
                     headers={"Content-Disposition": 'attachment; filename="bolo-khata-export.csv"'})
 
 
+@app.get("/api/backup")
+def backup():
+    """The whole ledger as one SQLite file: keep it on a pen drive or in Google Drive."""
+    data = db.backup_bytes()
+    name = f"bolo-khata-backup-{date.today().isoformat()}.db"
+    return Response(data, media_type="application/vnd.sqlite3",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
 @app.post("/api/demo/clear")
 def clear_demo():
     """Remove the sample ledger so the shop starts empty. Real entries are never touched."""
@@ -308,16 +341,102 @@ def _parse(text, context):
     if p is None or p.intent == "unknown":
         return rules
     p.promise_days = rules.promise_days            # dates come from the rules parser (deterministic)
-    if rules.intent == "promise":
+    if rules.intent in ("promise", "remind", "brief"):     # rules own these intents
         return rules
     return p
+
+
+def _reading_score(p):
+    """How complete one reading of the audio is. Used only to choose between alternatives."""
+    if p.intent == "unknown":
+        return 0
+    if p.intent != "entry":
+        score = 6
+        if p.name and db.match_customers(p.name)[0] == "exact":
+            score += 2
+        return score
+    score = 1 + (2 if p.amount is not None else 0) + (2 if p.name else 0) + (0 if p.type_defaulted else 1)
+    if p.name and db.match_customers(p.name)[0] == "exact":
+        score += 2
+    return score
+
+
+def _best_reading(text, alternatives, ctx):
+    """Chrome hears "Ramesh" as "rame shne" now and then. When it offers several readings,
+    keep the first unless a later one is clearly more complete (a known name, an amount)."""
+    cands = [text] + [a for a in (clean(x, 300) for x in (alternatives or [])) if a and a != text]
+    if len(cands) == 1 or ctx.get("awaiting") == "confirm":
+        return text
+    best, best_score = text, _reading_score(parse(text, ctx))
+    for alt in cands[1:4]:
+        sc = _reading_score(parse(alt, ctx))
+        if sc > best_score:
+            best, best_score = alt, sc
+    return best
+
+
+def _resolve(p, ctx=None):
+    """Turn a parsed entry into a pending entry (or a reason it needs a question)."""
+    ctx = ctx or {}
+    promise = None
+    if p.promise_days is not None and (p.type or "credit") == "credit":
+        promise = (date.today() + timedelta(days=p.promise_days)).isoformat()
+    elif ctx.get("promise_date"):
+        promise = _check_promise_quiet(ctx["promise_date"])
+    pending = {"name": p.name, "amount": p.amount, "type": p.type or "credit",
+               "type_defaulted": p.type_defaulted, "note": p.note, "transcript": clean(p.transcript, 300),
+               "promise_date": promise if (p.type or "credit") == "credit" else None}
+    if p.amount is None or not p.name:
+        return "incomplete", pending, []
+    status, matches = db.match_customers(p.name)
+    if status == "exact":
+        c = matches[0]
+        pending |= {"customer_id": c["id"], "name": c["name"], "is_new": False, "balance": c["balance"]}
+    elif status == "new":
+        pending |= {"customer_id": None, "is_new": True, "balance": 0, "similar": matches}
+    return status, pending, matches
+
+
+def _multi(text, lang):
+    parts = split_multi(text)
+    if not parts:
+        return None
+    entries = []
+    for part in parts:
+        p = _parse(part, {})
+        p.name, p.note = clean(p.name, 60), clean(p.note, 120)
+        status, pending, _ = _resolve(p)
+        if status not in ("exact", "new"):
+            return {"kind": "sequence", "texts": parts}       # ask about each one in turn
+        entries.append(pending)
+    lst = "; ".join(_short(e, lang) for e in entries)
+    return {"kind": "multi", "entries": entries, "say": say("multi_confirm", lang, n=len(entries), list=lst)}
+
+
+def _short(e, lang):
+    word = {"credit": {"hi": "उधार", "mr": "उधार", "en": "credit"},
+            "payment": {"hi": "जमा", "mr": "जमा", "en": "paid"}}[e["type"]][lang]
+    return f"{e['name']} {inr(e['amount'])} {word}"
 
 
 @app.post("/api/interpret")
 def interpret(body: InterpretIn):
     lang = body.lang
     ctx = body.context.model_dump() if body.context else {}
-    p = _parse(clean(body.text, 300) or "", ctx)
+    text = clean(body.text, 300) or ""
+    heard = _best_reading(text, body.alternatives, ctx)
+    out = _interpret(heard, lang, ctx)
+    if body.alternatives:
+        out["heard"] = heard
+    return out
+
+
+def _interpret(text, lang, ctx):
+    if not ctx:
+        m = _multi(text, lang)
+        if m:
+            return {"parsed": None} | m
+    p = _parse(text, ctx)
     p.name = clean(p.name, 60)
     p.note = clean(p.note, 120)
     if p.amount is not None and not (0 < float(p.amount) <= 10_000_000):
@@ -336,6 +455,30 @@ def interpret(body: InterpretIn):
         db.cancel_entry(last["id"])
         return base | {"kind": "undone", "entry": last,
                        "say": say("undone", lang, name=last["customer_name"], amt=last["amount"])}
+
+    if p.intent == "brief":
+        rows = db.brief()
+        if not rows:
+            return base | {"kind": "answer", "say": say("brief_none", lang), "list": []}
+        lst = ", ".join(f"{r['name']} {inr(r['balance'])}" for r in rows[:3])
+        return base | {"kind": "brief", "list": rows,
+                       "say": say("brief", lang, n=len(rows), amt=sum(r["balance"] for r in rows), list=lst)}
+
+    if p.intent == "remind" and p.name:
+        status, matches = db.match_customers(p.name)
+        if status == "new":
+            return base | {"kind": "answer", "say": say("not_found", lang, name=p.name)}
+        if status == "ambiguous":
+            return base | {"kind": "choose", "for": "balance", "candidates": matches,
+                           "say": say("which", lang, name=p.name)}
+        c = matches[0]
+        if c["balance"] <= 0:
+            return base | {"kind": "answer", "say": say("remind_nodue", lang, name=c["name"])}
+        msg, wa = reminder(c, lang)
+        db.add_audit("reminder_prepared", f"customer {c['id']}")
+        return base | {"kind": "remind", "customer_id": c["id"], "name": c["name"], "balance": c["balance"],
+                       "phone": c["phone"], "reminder_text": msg, "whatsapp_url": wa,
+                       "say": say("remind_ready", lang, name=c["name"], bal=c["balance"])}
 
     if p.intent == "today":
         rows = db.today_credit_customers()
@@ -380,29 +523,16 @@ def interpret(body: InterpretIn):
                        "say": say("promise_saved", lang, name=c["name"], when=when_label(when, lang))}
 
     if p.intent == "entry":
-        promise = None
-        if p.promise_days is not None and (p.type or "credit") == "credit":
-            promise = (date.today() + timedelta(days=p.promise_days)).isoformat()
-        elif ctx.get("promise_date"):
-            promise = _check_promise_quiet(ctx["promise_date"])
-        pending = {"name": p.name, "amount": p.amount, "type": p.type or "credit",
-                   "type_defaulted": p.type_defaulted, "note": p.note, "transcript": clean(p.transcript, 300),
-                   "promise_date": promise if (p.type or "credit") == "credit" else None}
+        status, pending, matches = _resolve(p, ctx)
         if p.amount is None:
             return base | {"kind": "clarify", "awaiting": "amount", "pending": pending,
                            "say": say("ask_amount", lang, name=p.name or "")}
         if not p.name:
             return base | {"kind": "clarify", "awaiting": "name", "pending": pending,
                            "say": say("ask_name", lang, amt=p.amount)}
-        status, matches = db.match_customers(p.name)
         if status == "ambiguous":
             return base | {"kind": "choose", "for": "entry", "candidates": matches, "pending": pending,
                            "say": say("which", lang, name=p.name)}
-        if status == "exact":
-            c = matches[0]
-            pending |= {"customer_id": c["id"], "name": c["name"], "is_new": False, "balance": c["balance"]}
-        else:
-            pending |= {"customer_id": None, "is_new": True, "balance": 0, "similar": matches}
         return base | {"kind": "confirm", "entry": pending, "say": confirm_text(pending, lang)}
 
     return base | {"kind": "unknown", "say": say("unknown", lang)}
@@ -438,6 +568,18 @@ def confirm_text_api(body: ConfirmTextIn):
 # ---------------------------------------------------------------- entries / customers
 @app.post("/api/entries")
 def create_entry(body: EntryIn):
+    return _save_entry(body)
+
+
+@app.post("/api/entries/batch")
+def create_entries(body: BatchIn):
+    """Several entries spoken in one sentence, confirmed once."""
+    saved = [_save_entry(e) for e in body.entries]
+    return {"entries": [x["entry"] for x in saved], "customers": [x["customer"] for x in saved],
+            "say": say("saved_many", body.lang, n=len(saved))}
+
+
+def _save_entry(body: EntryIn):
     cid = body.customer_id
     if cid is None:
         name = clean(body.name, 60)
@@ -493,18 +635,46 @@ def _wa_phone(phone):
     return digits
 
 
-@app.get("/api/customers/{cid}")
-def customer(cid: int, lang: Lang = "hi"):
-    c = db.get_customer(cid)
-    if not c:
-        raise HTTPException(404, "customer not found")
+def reminder(c, lang):
+    """The WhatsApp reminder for one customer: (text, wa.me link)."""
     if c["balance"] > 0 and c.get("promise_date") and c["promise_date"] < date.today().isoformat():
         msg = say("reminder_overdue", lang, name=c["name"], shop=shop_name(), bal=c["balance"],
                   when=when_label(c["promise_date"], lang))
     else:
         msg = say("reminder", lang, name=c["name"], shop=shop_name(), bal=max(c["balance"], 0))
-    wa = f"https://wa.me/{_wa_phone(c['phone'])}?text={urllib.parse.quote(msg, safe='')}"
-    return c | {"entries": db.customer_entries(cid), "reminder_text": msg, "whatsapp_url": wa}
+    return msg, f"https://wa.me/{_wa_phone(c['phone'])}?text={urllib.parse.quote(msg, safe='')}"
+
+
+@app.get("/api/customers/{cid}")
+def customer(cid: int, lang: Lang = "hi"):
+    c = db.get_customer(cid)
+    if not c:
+        raise HTTPException(404, "customer not found")
+    msg, wa = reminder(c, lang)
+    days = db.aging()[1].get(cid, 0) if c["balance"] > 0 else 0
+    return c | {"entries": db.customer_entries(cid), "reminder_text": msg, "whatsapp_url": wa,
+                "aliases": db.aliases(cid), "oldest_due_days": days}
+
+
+@app.post("/api/customers/{cid}/alias")
+def add_alias(cid: int, body: AliasIn):
+    """Teach a nickname: the next time someone says "Pintu", it is Ramesh Patil."""
+    if not db.get_customer(cid):
+        raise HTTPException(404, "customer not found")
+    alias = clean(body.alias, 60)
+    if not alias:
+        raise HTTPException(400, "alias required")
+    return {"aliases": db.add_alias(cid, alias)}
+
+
+@app.post("/api/customers/{cid}/merge")
+def merge(cid: int, body: MergeIn):
+    """Fold a duplicate customer (a misheard name) into the right one."""
+    if cid == body.into:
+        raise HTTPException(400, "cannot merge a customer into itself")
+    if not db.get_customer(cid) or not db.get_customer(body.into):
+        raise HTTPException(404, "customer not found")
+    return db.merge_customers(cid, body.into)
 
 
 @app.patch("/api/customers/{cid}")
