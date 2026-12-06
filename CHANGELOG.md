@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 (6 Dec 2026): record, remind, get paid
+- **Rebuilt interface** in a professional, fintech-style system: an app shell with a sidebar on laptops and a bottom bar with a raised mic on phones (speak from any screen); KPI cards; status pills; avatars; a proper ledger table. Inter + Noto Sans Devanagari, self-hosted. Warm neutrals, near-black ink, one sindoor red for the mic and brand, red/green only where money moves. Replaces the v1.4 "Signboard" look.
+- **Collect** screen: everyone who owes money, most urgent first (broken promises, due today, 30+ days, the rest), filter tabs with counts, a WhatsApp and a Call button per person, and when each was last reminded. Every reminder is logged (`/api/customers/{id}/reminded`); the nav shows how many need chasing.
+- **Customer statement page** (`/s/{token}`): what the customer sees from the WhatsApp reminder. Balance, promise, every entry with a running balance, and, when the shop sets a UPI ID, a **Pay by UPI** deep link and a **QR code**. Public but unguessable (128-bit token), resettable, rate-limited, `noindex`, `no-store`, no JavaScript.
+- **Reminder messages** now carry the statement link; **polite or firm** tone in Settings.
+- **Reports**: 8 weeks of credit vs collected (chart), last-30-day totals, collection rate, money age, largest dues, CSV and backup downloads.
+- **Customer page**: running-balance ledger (compact on phones), one-tap *Gave credit* / *Got payment* forms, Remind and Call, promise date, statement link (copy, open, reset), phone, nicknames, rename, merge.
+- **Manual entry form** for typing instead of speaking; tappable example sentences that run when tapped (a safe fallback in a noisy demo).
+- Customers: search by name or number, filters (owes, overdue, settled), sort (highest due, oldest due, recent, name).
+- New settings: UPI ID (validated), reminder tone. New env: `PUBLIC_URL`, `STATEMENT_LIMIT_PER_MIN`. Statement links use `https://` whenever `COOKIE_SECURE=true`.
+- New dependency: `segno` (BSD) for QR codes.
+- 159 backend tests (was 147); new `e2e/browser_flows.py` (31 checks in real Chrome). Hallmark sloplint: 0 FAIL / 0 REFLEX / 0 WARN static; rendered checks pass on every screen (input borders at 3:1, three type weights, 32px+ controls).
+
 ## 1.4.0 (6 Dec 2026): Signboard redesign
 - New visual identity, "Signboard": cream paper, brown-black ink and one sindoor-vermilion spot, like a painted shop board or a printed bill book. Adapted from Hallmark's Halftone theme.
 - Type: Rozha One (Devanagari + Latin display) paints every amount and heading; Hind sets everything else. Both self-hosted (OFL, Indian Type Foundry), replacing Mukta. Ultra/Chivo were not used because they have no Devanagari.

@@ -1,6 +1,7 @@
 import os
 import tempfile
 import random
+import secrets
 import sqlite3
 import threading
 from datetime import datetime, timedelta
@@ -58,6 +59,14 @@ CREATE TABLE IF NOT EXISTS aliases (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_aliases_customer ON aliases(customer_id);
+CREATE TABLE IF NOT EXISTS reminders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  channel TEXT NOT NULL,
+  amount REAL,
+  at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_reminders_customer ON reminders(customer_id);
 CREATE INDEX IF NOT EXISTS idx_entries_customer ON entries(customer_id);
 CREATE INDEX IF NOT EXISTS idx_entries_created ON entries(created_at);
 """
@@ -90,6 +99,9 @@ def get():
                 con.executescript(SCHEMA)
                 if "promise_date" not in {r["name"] for r in con.execute("PRAGMA table_info(customers)")}:
                     con.execute("ALTER TABLE customers ADD COLUMN promise_date TEXT")   # upgrade from v1.0/1.1
+                if "share_token" not in {r["name"] for r in con.execute("PRAGMA table_info(customers)")}:
+                    con.execute("ALTER TABLE customers ADD COLUMN share_token TEXT")    # upgrade from v1.x
+                con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_token ON customers(share_token)")
                 if os.getenv("SEED_DEMO", "true").lower() in ("1", "true", "yes"):
                     if con.execute("SELECT COUNT(*) FROM customers").fetchone()[0] == 0:
                         seed(con)
@@ -139,10 +151,16 @@ def get_customer(cid):
 
 
 def customer_entries(cid, limit=200):
+    """Newest first, each with `running`: the balance right after that entry (cancelled ones change nothing)."""
     con = get()
-    return [dict(r) for r in con.execute(
-        "SELECT * FROM entries WHERE customer_id=? ORDER BY created_at DESC, id DESC LIMIT ?",
-        (cid, limit))]
+    rows = [dict(r) for r in con.execute(
+        "SELECT * FROM entries WHERE customer_id=? ORDER BY created_at, id", (cid,))]
+    bal = 0.0
+    for r in rows:
+        if r["status"] == "active":
+            bal += r["amount"] if r["type"] == "credit" else -r["amount"]
+        r["running"] = round(bal, 2)
+    return rows[::-1][:limit]
 
 
 def create_customer(name, phone=None):
@@ -191,6 +209,97 @@ def add_alias(cid, alias):
     return aliases(cid)
 
 
+# ------------------------------------------------------------------ statements and reminders
+def share_token(cid, reset=False):
+    """The secret in a customer's statement link. Created on first use; reset makes the old link dead."""
+    con = get()
+    with _lock:
+        row = con.execute("SELECT share_token FROM customers WHERE id=?", (cid,)).fetchone()
+        if row is None:
+            return None
+        if row["share_token"] and not reset:
+            return row["share_token"]
+        tok = secrets.token_urlsafe(16)
+        con.execute("UPDATE customers SET share_token=? WHERE id=?", (tok, cid))
+        con.execute("INSERT INTO audit(customer_id, action, detail, at) VALUES (?,?,?,?)",
+                    (cid, "statement_link_reset" if reset else "statement_link_created", None, now()))
+        con.commit()
+    return tok
+
+
+def customer_by_token(tok):
+    if not tok or len(tok) > 64:
+        return None
+    r = get().execute("SELECT id FROM customers WHERE share_token=?", (tok,)).fetchone()
+    return get_customer(r["id"]) if r else None
+
+
+def log_reminder(cid, channel, amount):
+    con = get()
+    with _lock:
+        con.execute("INSERT INTO reminders(customer_id, channel, amount, at) VALUES (?,?,?,?)", (cid, channel, amount, now()))
+        con.execute("INSERT INTO audit(customer_id, action, detail, at) VALUES (?,?,?,?)",
+                    (cid, "reminder_sent", f"{channel} {amount}", now()))
+        con.commit()
+
+
+def reminder_stats():
+    return {r["customer_id"]: (r["last"], r["n"]) for r in get().execute(
+        "SELECT customer_id, MAX(at) AS last, COUNT(*) AS n FROM reminders GROUP BY customer_id")}
+
+
+def collect_queue():
+    """Everyone who owes money, most urgent first: broken promises, promises due today,
+    money owed for 30+ days (oldest first), then the rest (largest first)."""
+    today = datetime.now().date().isoformat()
+    _, oldest = aging()
+    stats = reminder_stats()
+    rows = []
+    for c in list_customers():
+        if c["balance"] <= 0:
+            continue
+        age, p = oldest.get(c["id"], 0), c.get("promise_date")
+        if p and p < today:
+            reason, rank = "overdue", (0, p, 0)
+        elif p == today:
+            reason, rank = "today", (1, "", 0)
+        elif age > 30:
+            reason, rank = "old", (2, "", -age)
+        else:
+            reason, rank = "due", (3, "", -c["balance"])
+        last, n = stats.get(c["id"], (None, 0))
+        rows.append(({"customer_id": c["id"], "name": c["name"], "balance": c["balance"], "phone": c["phone"],
+                      "promise_date": p, "days": age, "reason": reason, "last_reminded_at": last, "reminders": n}, rank))
+    rows.sort(key=lambda x: x[1])
+    return [r for r, _ in rows]
+
+
+def reports(weeks=8):
+    """Weekly credit given vs collected (Monday weeks, oldest first), the last 30 days, top dues."""
+    today = datetime.now().date()
+    start = today - timedelta(days=today.weekday()) - timedelta(weeks=weeks - 1)
+    series = [{"week": (start + timedelta(weeks=i)).isoformat(), "given": 0.0, "collected": 0.0} for i in range(weeks)]
+    cut30 = (today - timedelta(days=29)).isoformat()
+    last30 = {"given": 0.0, "collected": 0.0}
+    for r in get().execute("""SELECT type, amount, substr(created_at,1,10) AS d FROM entries
+                              WHERE status='active' AND substr(created_at,1,10) >= ?""", (min(start.isoformat(), cut30),)):
+        d = datetime.fromisoformat(r["d"]).date()
+        key = "given" if r["type"] == "credit" else "collected"
+        i = (d - start).days // 7
+        if 0 <= i < weeks:
+            series[i][key] += r["amount"]
+        if r["d"] >= cut30:
+            last30[key] += r["amount"]
+    custs = list_customers()
+    due = [c for c in custs if c["balance"] > 0]
+    rate = round(100 * last30["collected"] / last30["given"]) if last30["given"] else None
+    return {"weeks": [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in w.items()} for w in series],
+            "last30": {"given": round(last30["given"], 2), "collected": round(last30["collected"], 2), "rate": rate},
+            "outstanding": round(sum(c["balance"] for c in due), 2), "customers_due": len(due),
+            "customers_total": len(custs), "aging": aging()[0],
+            "top": [{"customer_id": c["id"], "name": c["name"], "balance": c["balance"]} for c in due[:5]]}
+
+
 def merge_customers(src, dst):
     """Move every entry of `src` onto `dst` (a duplicate made by a misheard name), keep
     the old name as a nickname, and remove `src`. Nothing is lost: the audit keeps the move."""
@@ -199,6 +308,7 @@ def merge_customers(src, dst):
         a, b = get_customer(src), get_customer(dst)
         n = con.execute("UPDATE entries SET customer_id=? WHERE customer_id=?", (dst, src)).rowcount
         con.execute("UPDATE aliases SET customer_id=? WHERE customer_id=?", (dst, src))
+        con.execute("UPDATE reminders SET customer_id=? WHERE customer_id=?", (dst, src))
         con.execute("UPDATE audit SET customer_id=? WHERE customer_id=?", (dst, src))
         if not b["phone"] and a["phone"]:
             con.execute("UPDATE customers SET phone=? WHERE id=?", (a["phone"], dst))

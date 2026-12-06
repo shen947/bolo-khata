@@ -11,15 +11,15 @@ from typing import List, Literal, Optional
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, llm, security, stt
+from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "1.4.0"
+VERSION = "2.0.0"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 FRONTEND = os.getenv("FRONTEND_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
 DOCS = os.getenv("ENABLE_API_DOCS", "false").lower() == "true"
@@ -179,8 +179,27 @@ class PinChangeIn(BaseModel):
     new: Optional[str] = Field(None, pattern=r"^\d{4,8}$")  # None = remove PIN
 
 
+UPI_RE = re.compile(r"^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$")
+
+
 class SettingsIn(BaseModel):
     shop_name: Optional[str] = Field(None, max_length=60)
+    upi_id: Optional[str] = Field(None, max_length=100)
+    reminder_tone: Optional[Literal["polite", "firm"]] = None
+
+    @field_validator("upi_id")
+    @classmethod
+    def _upi(cls, v):
+        if v in (None, ""):
+            return v
+        v = v.strip()
+        if not UPI_RE.match(v):
+            raise ValueError("UPI ID looks like name@bank")
+        return v
+
+
+class RemindedIn(BaseModel):
+    channel: Literal["whatsapp", "call", "in_person", "sms"] = "whatsapp"
 
 
 def shop_name():
@@ -268,7 +287,8 @@ def set_pin(body: PinChangeIn, request: Request):
 def get_settings():
     return {"shop_name": shop_name(), "pin_enabled": security.pin_enabled(),
             "store_transcripts": db.STORE_TRANSCRIPTS, "llm": llm.enabled(), "stt": stt.enabled(),
-            "demo": db.has_demo(), "version": VERSION}
+            "demo": db.has_demo(), "version": VERSION, "upi_id": db.get_setting("upi_id") or "",
+            "reminder_tone": db.get_setting("reminder_tone") or "polite"}
 
 
 @app.patch("/api/settings")
@@ -276,6 +296,10 @@ def patch_settings(body: SettingsIn):
     name = clean(body.shop_name, 60)
     if name:
         db.set_setting("shop_name", name)
+    if body.upi_id is not None:
+        db.set_setting("upi_id", body.upi_id or None)
+    if body.reminder_tone:
+        db.set_setting("reminder_tone", body.reminder_tone)
     return get_settings()
 
 
@@ -420,18 +444,18 @@ def _short(e, lang):
 
 
 @app.post("/api/interpret")
-def interpret(body: InterpretIn):
+def interpret(body: InterpretIn, request: Request):
     lang = body.lang
     ctx = body.context.model_dump() if body.context else {}
     text = clean(body.text, 300) or ""
     heard = _best_reading(text, body.alternatives, ctx)
-    out = _interpret(heard, lang, ctx)
+    out = _interpret(heard, lang, ctx, request)
     if body.alternatives:
         out["heard"] = heard
     return out
 
 
-def _interpret(text, lang, ctx):
+def _interpret(text, lang, ctx, request=None):
     if not ctx:
         m = _multi(text, lang)
         if m:
@@ -474,8 +498,7 @@ def _interpret(text, lang, ctx):
         c = matches[0]
         if c["balance"] <= 0:
             return base | {"kind": "answer", "say": say("remind_nodue", lang, name=c["name"])}
-        msg, wa = reminder(c, lang)
-        db.add_audit("reminder_prepared", f"customer {c['id']}")
+        msg, wa, _ = reminder(c, lang, request)
         return base | {"kind": "remind", "customer_id": c["id"], "name": c["name"], "balance": c["balance"],
                        "phone": c["phone"], "reminder_text": msg, "whatsapp_url": wa,
                        "say": say("remind_ready", lang, name=c["name"], bal=c["balance"])}
@@ -615,7 +638,11 @@ def cancel(eid: int):
 
 @app.get("/api/customers")
 def customers(q: Optional[str] = None):
-    return db.list_customers(clean(q, 60))
+    rows = db.list_customers(clean(q, 60))
+    oldest = db.aging()[1]
+    for r in rows:
+        r["days"] = oldest.get(r["id"], 0) if r["balance"] > 0 else 0
+    return rows
 
 
 @app.post("/api/customers")
@@ -635,25 +662,94 @@ def _wa_phone(phone):
     return digits
 
 
-def reminder(c, lang):
-    """The WhatsApp reminder for one customer: (text, wa.me link)."""
+def base_url(request: Optional[Request]):
+    """Where customers reach this server. PUBLIC_URL wins; otherwise the request's own host."""
+    env = os.getenv("PUBLIC_URL", "").strip().rstrip("/")
+    if env:
+        return env
+    if request is None:
+        return ""
+    proto = request.url.scheme
+    if os.getenv("COOKIE_SECURE", "").lower() == "true":
+        proto = "https"                                # served over HTTPS behind the host's proxy
+    elif os.getenv("TRUST_PROXY", "").lower() == "true":
+        proto = request.headers.get("x-forwarded-proto", proto).split(",")[0].strip()
+    return f"{proto}://{request.headers.get('host', request.url.netloc)}"
+
+
+def statement_url(c, request):
+    return f"{base_url(request)}/s/{db.share_token(c['id'])}"
+
+
+def reminder(c, lang, request=None):
+    """The WhatsApp reminder for one customer: (text, wa.me link, statement link)."""
+    firm = (db.get_setting("reminder_tone") or "polite") == "firm"
     if c["balance"] > 0 and c.get("promise_date") and c["promise_date"] < date.today().isoformat():
-        msg = say("reminder_overdue", lang, name=c["name"], shop=shop_name(), bal=c["balance"],
-                  when=when_label(c["promise_date"], lang))
+        msg = say("reminder_overdue_firm" if firm else "reminder_overdue", lang, name=c["name"], shop=shop_name(),
+                  bal=c["balance"], when=when_label(c["promise_date"], lang))
     else:
-        msg = say("reminder", lang, name=c["name"], shop=shop_name(), bal=max(c["balance"], 0))
-    return msg, f"https://wa.me/{_wa_phone(c['phone'])}?text={urllib.parse.quote(msg, safe='')}"
+        msg = say("reminder_firm" if firm else "reminder", lang, name=c["name"], shop=shop_name(), bal=max(c["balance"], 0))
+    url = statement_url(c, request) if request is not None else None
+    if url and c["balance"] > 0:
+        msg += "\n" + say("reminder_link" if db.get_setting("upi_id") else "reminder_link_nopay", lang, url=url)
+    return msg, f"https://wa.me/{_wa_phone(c['phone'])}?text={urllib.parse.quote(msg, safe='')}", url
 
 
 @app.get("/api/customers/{cid}")
-def customer(cid: int, lang: Lang = "hi"):
+def customer(cid: int, request: Request, lang: Lang = "hi"):
     c = db.get_customer(cid)
     if not c:
         raise HTTPException(404, "customer not found")
-    msg, wa = reminder(c, lang)
+    msg, wa, url = reminder(c, lang, request)
     days = db.aging()[1].get(cid, 0) if c["balance"] > 0 else 0
-    return c | {"entries": db.customer_entries(cid), "reminder_text": msg, "whatsapp_url": wa,
-                "aliases": db.aliases(cid), "oldest_due_days": days}
+    last, n = db.reminder_stats().get(cid, (None, 0))
+    return c | {"entries": db.customer_entries(cid), "reminder_text": msg, "whatsapp_url": wa, "statement_url": url,
+                "aliases": db.aliases(cid), "oldest_due_days": days, "last_reminded_at": last, "reminders": n}
+
+
+@app.post("/api/customers/{cid}/reminded")
+def reminded(cid: int, body: RemindedIn):
+    """The owner sent (or is about to send) a reminder: keep a record of it."""
+    c = db.get_customer(cid)
+    if not c:
+        raise HTTPException(404, "customer not found")
+    db.log_reminder(cid, body.channel, c["balance"])
+    return {"ok": True}
+
+
+@app.post("/api/customers/{cid}/share/reset")
+def share_reset(cid: int, request: Request):
+    """Make a new statement link; the old one stops working."""
+    if not db.get_customer(cid):
+        raise HTTPException(404, "customer not found")
+    db.share_token(cid, reset=True)
+    return {"statement_url": statement_url({"id": cid}, request)}
+
+
+@app.get("/api/collect")
+def collect(request: Request, lang: Lang = "hi"):
+    q = db.collect_queue()
+    for x in q:
+        c = db.get_customer(x["customer_id"])
+        x["reminder_text"], x["whatsapp_url"], _ = reminder(c, lang, request)
+    return {"queue": q, "count": len(q), "total": round(sum(x["balance"] for x in q), 2)}
+
+
+@app.get("/api/reports")
+def reports():
+    return db.reports()
+
+
+@app.get("/s/{token}", include_in_schema=False)
+def public_statement(token: str, lang: Optional[str] = None):
+    """A customer's own statement, opened from the WhatsApp reminder. Read-only, no PIN,
+    reachable only with the unguessable link; the owner can reset it any time."""
+    c = db.customer_by_token(token)
+    if not c:
+        return HTMLResponse(statement.not_found(), 404, headers=statement.HEADERS)
+    lang = lang if lang in ("hi", "mr", "en") else os.getenv("DEFAULT_LANG", "hi")
+    html = statement.render(c, db.customer_entries(c["id"], 60), shop_name(), db.get_setting("upi_id"), lang)
+    return HTMLResponse(html, headers=statement.HEADERS)
 
 
 @app.post("/api/customers/{cid}/alias")

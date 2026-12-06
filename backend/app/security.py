@@ -136,6 +136,7 @@ class RateLimiter:
 
 
 API_LIMIT = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "240")))
+PAGE_LIMIT = RateLimiter(int(os.getenv("STATEMENT_LIMIT_PER_MIN", "60")))   # public statement pages, per IP
 STT_LIMIT = RateLimiter(int(os.getenv("STT_LIMIT_PER_MIN", "20")))   # transcription costs money: keep it tight
 STT_PATH = "/api/transcribe"
 
@@ -160,6 +161,8 @@ def _same_origin(request) -> bool:
 class SecurityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         path = request.url.path
+        if path.startswith("/s/") and not PAGE_LIMIT.allow(client_ip(request)):
+            return self._headers(JSONResponse({"detail": "Too many requests. Slow down."}, 429, headers={"Retry-After": "60"}), path)
         if path.startswith("/api/"):
             ip = client_ip(request)
             if not API_LIMIT.allow(ip):
