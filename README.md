@@ -143,7 +143,7 @@ See [`.env.example`](.env.example).
 - **`backend/app/replies.py`**: one-line spoken replies in Hindi, Marathi and English.
 - **`backend/app/security.py`**: PIN and sessions, lockout, rate limit, CSRF/origin checks and security headers.
 - **Works with any dictation keyboard**, including Wispr Flow: dictate into the text box under the mic and press Send; it goes through exactly the same parser.
-- **`frontend/`**: plain HTML/CSS/JS with no build step and no third-party requests. Includes the service worker (app shell only) and the self-hosted Mukta font (OFL).
+- **`frontend/`**: plain HTML/CSS/JS with no build step and no third-party requests. Includes the service worker (app shell only) and the self-hosted Rozha One and Hind fonts (OFL, Indian Type Foundry).
 
 ### API
 | Method | Path | |

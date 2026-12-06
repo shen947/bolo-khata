@@ -7,3 +7,4 @@ backend/data/
 .venv/
 node_modules/
 brag-output/
+.hallmark/
