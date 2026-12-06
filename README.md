@@ -79,7 +79,7 @@ Open **http://localhost:8000** in **Chrome** (desktop or Android) and allow the 
 > Speech recognition uses the browser's Web Speech API (`hi-IN`, `mr-IN`, `en-IN`). Chrome supports it fully on desktop and Android; Safari (macOS and iOS 14.5+) has partial support that I have not tested; Firefox does not support it. On a browser with none, the app records a short clip and sends it to a speech-to-text provider **if you set `STT_API_KEY`** (any OpenAI-compatible `/audio/transcriptions` endpoint, e.g. OpenAI, Groq or a self-hosted Whisper). With no key, the text box under the mic always works and everything else is identical. In Chrome the browser sends your audio to Google for recognition; in Safari, to Apple.
 
 ### Deploy a live copy (HTTPS)
-Chrome's microphone needs HTTPS, so a hosted copy is the easiest way to try the voice features. [One-click deploy on Render](https://render.com/deploy?repo=https://github.com/shen947/bolo-khata) reads `render.yaml` (free plan, `COOKIE_SECURE=true`, which also makes statement links in reminders start with `https://`). On the free plan the database lives on the container's disk and resets when the service restarts or redeploys, which is fine for a demo and not for real records. Set `PUBLIC_URL` if customers should reach the statement pages at a different address than the one you use.
+Chrome's microphone needs HTTPS, so a hosted copy is the easiest way to try the voice features. [One-click deploy on Render](https://render.com/deploy?repo=https://github.com/shen947/bolo-khata) reads `render.yaml` (free plan, `COOKIE_SECURE=true`, which also makes statement links in reminders start with `https://`). On the free plan the database lives on the container's disk and resets when the service restarts or redeploys, which is fine for a demo and not for real records. Put the shop's UPI ID in the `UPI_ID` environment variable there, so the pay button survives restarts. Set `PUBLIC_URL` if customers should reach the statement pages at a different address than the one you use.
 
 ### Without Docker
 ```bash
@@ -128,6 +128,7 @@ See [`.env.example`](.env.example).
 | `RATE_LIMIT_PER_MIN` | `240` | API requests per minute per IP |
 | `ENABLE_API_DOCS` | `false` | Interactive docs at `/docs` |
 | `SESSION_DAYS` | `30` | How long a device stays unlocked after entering the PIN |
+| `UPI_ID` | *(empty)* | Shop's UPI ID for statement pay buttons when none is saved in Settings (use it on hosts that wipe the disk) |
 | `PUBLIC_URL` | *(empty)* | Address customers use for statement links (e.g. `https://khata.example.in`); default is the address the request came in on |
 | `STATEMENT_LIMIT_PER_MIN` | `60` | Statement page views per minute per IP |
 | `STT_API_KEY` | *(empty)* | Optional. Turns on the speech-to-text fallback for browsers without built-in recognition |

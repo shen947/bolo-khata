@@ -19,8 +19,17 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
+
+
+def upi_id():
+    """The shop's UPI ID: Settings first, else the UPI_ID env var (survives hosts that wipe the disk)."""
+    v = db.get_setting("upi_id")
+    if v:
+        return v
+    env = os.getenv("UPI_ID", "").strip()
+    return env if UPI_RE.match(env) else None
 FRONTEND = os.getenv("FRONTEND_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
 DOCS = os.getenv("ENABLE_API_DOCS", "false").lower() == "true"
 log = logging.getLogger("bolo_khata")
@@ -287,7 +296,7 @@ def set_pin(body: PinChangeIn, request: Request):
 def get_settings():
     return {"shop_name": shop_name(), "pin_enabled": security.pin_enabled(),
             "store_transcripts": db.STORE_TRANSCRIPTS, "llm": llm.enabled(), "stt": stt.enabled(),
-            "demo": db.has_demo(), "version": VERSION, "upi_id": db.get_setting("upi_id") or "",
+            "demo": db.has_demo(), "version": VERSION, "upi_id": upi_id() or "",
             "reminder_tone": db.get_setting("reminder_tone") or "polite"}
 
 
@@ -691,7 +700,7 @@ def reminder(c, lang, request=None):
         msg = say("reminder_firm" if firm else "reminder", lang, name=c["name"], shop=shop_name(), bal=max(c["balance"], 0))
     url = statement_url(c, request) if request is not None else None
     if url and c["balance"] > 0:
-        msg += "\n" + say("reminder_link" if db.get_setting("upi_id") else "reminder_link_nopay", lang, url=url)
+        msg += "\n" + say("reminder_link" if upi_id() else "reminder_link_nopay", lang, url=url)
     return msg, f"https://wa.me/{_wa_phone(c['phone'])}?text={urllib.parse.quote(msg, safe='')}", url
 
 
@@ -748,7 +757,7 @@ def public_statement(token: str, lang: Optional[str] = None):
     if not c:
         return HTMLResponse(statement.not_found(), 404, headers=statement.HEADERS)
     lang = lang if lang in ("hi", "mr", "en") else os.getenv("DEFAULT_LANG", "hi")
-    html = statement.render(c, db.customer_entries(c["id"], 60), shop_name(), db.get_setting("upi_id"), lang)
+    html = statement.render(c, db.customer_entries(c["id"], 60), shop_name(), upi_id(), lang)
     return HTMLResponse(html, headers=statement.HEADERS)
 
 

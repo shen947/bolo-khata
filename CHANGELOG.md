@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (2026-12-06)
+
+- `UPI_ID` environment variable: the pay button keeps working on hosts that wipe the disk on restart, such as Render's free plan. A UPI ID saved in Settings still wins.
+
 ## 2.1.0 (2026-12-06)
 
 Made for shopkeepers who read slowly or not at all.
