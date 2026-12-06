@@ -1,8 +1,8 @@
 // Offline shell only. Ledger data (/api/*) is NEVER cached on the device, so a
 // locked or shared phone does not leak balances through Cache Storage.
-const CACHE = "bolo-khata-v6";
+const CACHE = "bolo-khata-v7";
 const SHELL = [
-  "/", "/static/styles.css", "/static/app.js", "/static/icons/icon.svg", "/manifest.webmanifest",
+  "/", "/static/styles.css", "/static/app.js", "/static/icons/icon.svg", "/static/icons/icon-192.png", "/manifest.webmanifest",
   "/static/statement.css",
   "/static/fonts/inter-latin-400-normal.woff2", "/static/fonts/inter-latin-600-normal.woff2", "/static/fonts/inter-latin-700-normal.woff2",
   "/static/fonts/noto-sans-devanagari-devanagari-400-normal.woff2", "/static/fonts/noto-sans-devanagari-devanagari-600-normal.woff2", "/static/fonts/noto-sans-devanagari-devanagari-700-normal.woff2",

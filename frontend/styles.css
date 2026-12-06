@@ -531,3 +531,66 @@ body.is-locked .tabs, body.is-locked .side-nav, body.is-locked .speak-cta { visi
   .ledger-table td { padding: 12px 8px; }
   .ledger-table th:first-child, .ledger-table td:first-child { padding-left: 16px; }
 }
+
+/* ---------------------------------------------------------------- v2.1: motion with a purpose */
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ripple { from { transform: scale(1); opacity: .5; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes fade { from { opacity: 0; } }
+#view.enter > * { animation: enter .32s var(--ease) both; }
+#view.enter > *:nth-child(2) { animation-delay: 40ms; }
+#view.enter > *:nth-child(3) { animation-delay: 80ms; }
+#view.enter > *:nth-child(4) { animation-delay: 120ms; }
+.sheet { animation: fade .18s ease-out; }
+.mic-zone { position: relative; }
+.mic { position: relative; isolation: isolate; }
+.mic.listening::before, .mic.listening::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brand); z-index: -1; animation: ripple 1.6s ease-out infinite; }
+.mic.listening::after { animation-delay: .8s; }
+.fab.listening { animation: none; }
+.toast.in { animation: rise .24s var(--ease); }
+.toast-msg { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tick { width: 24px; height: 24px; border-radius: 50%; background: var(--payment); color: var(--white); display: grid; place-items: center; flex: none; animation: pop .36s var(--ease) both; }
+.tick .ico { width: 14px; height: 14px; stroke-width: 2.6; }
+
+/* spoken help */
+.listen { gap: 8px; }
+.listen .ico { width: 18px; height: 18px; }
+.listen.speaking { background: var(--brand-tint); color: var(--brand); }
+.crumb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.crumb-row .crumb { margin-bottom: 0; }
+
+/* larger text for older eyes: everything scales together */
+html.large .app, html.large .sheet-card, html.large .toast, html.large .onboard .ob-card { zoom: 1.14; }
+.seg .big-a { font-size: var(--t-base); }
+.install-field { margin-top: 16px; }
+
+/* first run */
+.onboard { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; animation: fade .2s ease-out; }
+.ob-card { width: 100%; max-width: 460px; display: grid; gap: 24px; }
+.ob-brand { display: flex; align-items: center; gap: 12px; font-size: var(--t-lg); }
+.ob-card h1 { font-size: var(--t-xl); }
+.ob-multi { display: grid; gap: 4px; }
+.ob-multi span:not(:first-child) { color: var(--text-3); font-size: var(--t-md); font-weight: 400; }
+.ob-langs { display: grid; gap: 12px; }
+.ob-langs button { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); text-align: left; }
+.ob-langs button:hover { border-color: var(--field-line); box-shadow: var(--shadow-md); }
+.ob-langs button.on { border-color: var(--ink); }
+.ob-langs b { font-size: var(--t-xl); flex: 1; }
+.ob-langs span { color: var(--text-3); }
+.ob-langs .ico { color: var(--text-3); }
+.ob-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ob-steps li { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; animation: enter .36s var(--ease) both; }
+.ob-steps li.d1 { animation-delay: 80ms; } .ob-steps li.d2 { animation-delay: 160ms; } .ob-steps li.d3 { animation-delay: 240ms; }
+.ob-steps b { display: block; font-size: var(--t-md); }
+.ob-steps small { color: var(--text-2); font-size: var(--t-sm); }
+.ob-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--sunken); color: var(--text); }
+.ob-ico .ico { width: 26px; height: 26px; }
+.ob-ico.i-mic { background: var(--brand); color: var(--white); }
+.ob-ico.i-check { background: var(--payment); color: var(--white); }
+.ob-ico.i-wa { background: var(--wa); color: var(--white); }
+.ob-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ob-actions .btn.lg { flex: 1; max-width: 240px; }
+@media (max-width: 420px) { .page-head .head-actions .listen span { display: none; } .page-head .head-actions .listen { width: 44px; padding: 0; } }
+@media (max-width: 420px) { .page-head { flex-wrap: wrap; } .page-head .head-actions { flex: 1 1 auto; justify-content: flex-end; max-width: 100%; } }
+.logo-text b { white-space: nowrap; }
+@media (max-width: 359px) { .topbar .logo-text { display: none; } }

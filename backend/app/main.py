@@ -19,7 +19,7 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 FRONTEND = os.getenv("FRONTEND_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
 DOCS = os.getenv("ENABLE_API_DOCS", "false").lower() == "true"
