@@ -1,4 +1,4 @@
-# Bolo Khata · बोलो खाता
+# Bolo Khata (बोलो खाता)
 
 [![CI](https://github.com/shen947/bolo-khata/actions/workflows/ci.yml/badge.svg)](https://github.com/shen947/bolo-khata/actions/workflows/ci.yml)
 
@@ -7,13 +7,11 @@ The shop owner taps one button and says *"Ramesh ne 250 ka saman liya"*. The app
 
 Built for the Scaler × Wispr Flow hackathon *India Runs on Voice*. Track: **Livelihoods and small business**.
 
-| Speak | Confirm | Two entries, one sentence | Who to collect from |
+![Bolo Khata on a laptop](docs/laptop.png)
+
+| Speak | Confirm | Collect | The customer's statement (from WhatsApp) |
 |---|---|---|---|
-| ![Home](docs/home.png) | ![Confirm](docs/confirm.png) | ![Multi](docs/multi.png) | ![Brief](docs/brief.png) |
-
-On a laptop at the counter, speaking sits on the left and the ledger on the right:
-
-![Laptop layout](docs/laptop.png)
+| ![Home](docs/home.png) | ![Confirm](docs/confirm.png) | ![Collect](docs/collect.png) | ![Statement with UPI QR](docs/statement.png) |
 
 ## Why this exists
 
@@ -21,7 +19,14 @@ My father runs a retail store. Every day customers pick up atta, oil or milk and
 
 Khata apps exist, but they're built around forms: pick a customer, type an amount, choose credit or debit, then save. That's too many steps at a busy counter, and too hard for owners who aren't comfortable typing. **Speaking one sentence takes three seconds and needs no free hands.** Here, voice is the only way the entry gets made at the moment the udhaar happens, not a feature added on top.
 
-## What it does
+## The loop: record, remind, get paid
+
+1. **Record by voice.** *"Ramesh ne 250 ka saman liya, kal dega"* becomes a credit entry with a promise date, read back and saved in five seconds.
+2. **Remind in one tap.** The **Collect** screen lists who to chase today (broken promises, promises due today, money owed for 30+ days), each with a WhatsApp button. Or just say *"Ramesh ko yaad dilao"*.
+3. **Get paid.** The WhatsApp message carries a link to the customer's own **statement page**: their balance, every entry with a running balance, and, once you add your UPI ID in Settings, a **Pay by UPI** button and a **QR code** for GPay, PhonePe, Paytm or BHIM. Every reminder is logged, so you can see who was reminded and when.
+4. **See how it's going.** **Reports** shows credit given vs collected each week, your collection rate, how old the money owed is, and the largest dues.
+
+## What you can say
 
 | Say | What happens |
 |---|---|
@@ -57,6 +62,9 @@ Khata apps exist, but they're built around forms: pick a customer, type an amoun
 - **WhatsApp reminder** in one tap, with the exact balance, in the shop's language.
 - **Three languages:** Hindi, Marathi, English (UI, speech recognition and spoken replies).
 - **PIN lock** (optional, Settings): once set, nobody else on the shop Wi-Fi can open the ledger. 5 wrong tries lock it.
+- **Type if you prefer.** A *New entry* form (gave credit / got payment, customer, amount, items, promise date) sits beside the mic, and each customer page has one-tap *Gave credit* / *Got payment* buttons. Any dictation keyboard, including Wispr Flow, works in the text box.
+- **A real ledger per customer:** date, details, credit, paid and running balance, with per-entry cancel; phone number, promise date, statement link (copy, open, or reset to kill the old link), nicknames, rename and merge.
+- **Reminder tone:** polite or firm, chosen in Settings; you always see the message in WhatsApp before it goes.
 - **Your data is yours:** download the whole ledger as CSV (opens in Excel), or a full **backup** (one SQLite file, taken safely while the app runs; login sessions are removed from it) from Settings.
 - **Starts empty when you want it to.** A first-run welcome explains the three steps, and *Clear samples and start my shop* removes the demo ledger in two taps without touching anything you entered.
 
@@ -71,7 +79,7 @@ Open **http://localhost:8000** in **Chrome** (desktop or Android) and allow the 
 > Speech recognition uses the browser's Web Speech API (`hi-IN`, `mr-IN`, `en-IN`). Chrome supports it fully on desktop and Android; Safari (macOS and iOS 14.5+) has partial support that I have not tested; Firefox does not support it. On a browser with none, the app records a short clip and sends it to a speech-to-text provider **if you set `STT_API_KEY`** (any OpenAI-compatible `/audio/transcriptions` endpoint, e.g. OpenAI, Groq or a self-hosted Whisper). With no key, the text box under the mic always works and everything else is identical. In Chrome the browser sends your audio to Google for recognition; in Safari, to Apple.
 
 ### Deploy a live copy (HTTPS)
-Chrome's microphone needs HTTPS, so a hosted copy is the easiest way to try the voice features. [One-click deploy on Render](https://render.com/deploy?repo=https://github.com/shen947/bolo-khata) reads `render.yaml` (free plan, `COOKIE_SECURE=true`). On the free plan the database lives on the container's disk and resets when the service restarts or redeploys, which is fine for a demo and not for real records.
+Chrome's microphone needs HTTPS, so a hosted copy is the easiest way to try the voice features. [One-click deploy on Render](https://render.com/deploy?repo=https://github.com/shen947/bolo-khata) reads `render.yaml` (free plan, `COOKIE_SECURE=true`, which also makes statement links in reminders start with `https://`). On the free plan the database lives on the container's disk and resets when the service restarts or redeploys, which is fine for a demo and not for real records. Set `PUBLIC_URL` if customers should reach the statement pages at a different address than the one you use.
 
 ### Without Docker
 ```bash
@@ -84,9 +92,11 @@ uvicorn app.main:app --reload
 ```bash
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
-147 tests cover Hindi, Hinglish, Marathi and English sentences, number words, quantity-vs-amount, promise dates, follow-up questions, ambiguous names, voice undo, the full API flow, the speech-to-text fallback, several entries in one sentence, best-of-N speech readings, voice reminders, the collection list, money age, nicknames, merging and backups, and security: PIN lock and brute-force lockout, hashed PIN and sessions, CSRF and origin checks, input limits, CSV formula injection, rate limits, headers, and LLM output validation.
+159 tests cover Hindi, Hinglish, Marathi and English sentences, number words, quantity-vs-amount, promise dates, follow-up questions, ambiguous names, voice undo, the full API flow, the speech-to-text fallback, several entries in one sentence, best-of-N speech readings, voice reminders, the collection list, money age, nicknames, merging, backups, UPI settings, statement links and their reset, the collection queue and reminder log, reports and running balances, and security: PIN lock and brute-force lockout, hashed PIN and sessions, CSRF and origin checks, input limits, CSV formula injection, rate limits, headers, and LLM output validation.
 
 **Parser accuracy** is measured, not claimed: `backend/tests/phrases.py` holds 73 counter sentences across Hindi, Hinglish, Marathi and English (entries, balances, shop-level questions, undo, promises). The first 58 were used to find bugs (89.7% before the fixes, 100% after); the next 15 were written afterwards and never tuned against and also pass. CI fails if accuracy drops below 92%, so a parser change can't quietly make it worse. This is a regression set written by the author, not a benchmark of real shop audio; measuring on real recordings is the first pilot task.
+
+A browser run (`e2e/browser_flows.py`, 31 checks in real Chrome: typed and multi entries, auto-save, undo, swap, ambiguous names, voice queries, reminders, the manual form, the customer ledger, Back discarding a card, filters, the Collect log, the statement page with its QR, reports, settings and PIN lock, then a switch to Marathi) passes with no console errors. A layout check finds no screen wider than the viewport in Hindi, Marathi or English at any width from 320px to 1920px.
 
 CI runs the tests, **bandit** (static security analysis), **pip-audit** (known CVEs in dependencies) and a `docker compose up` smoke test on every push.
 
@@ -118,6 +128,8 @@ See [`.env.example`](.env.example).
 | `RATE_LIMIT_PER_MIN` | `240` | API requests per minute per IP |
 | `ENABLE_API_DOCS` | `false` | Interactive docs at `/docs` |
 | `SESSION_DAYS` | `30` | How long a device stays unlocked after entering the PIN |
+| `PUBLIC_URL` | *(empty)* | Address customers use for statement links (e.g. `https://khata.example.in`); default is the address the request came in on |
+| `STATEMENT_LIMIT_PER_MIN` | `60` | Statement page views per minute per IP |
 | `STT_API_KEY` | *(empty)* | Optional. Turns on the speech-to-text fallback for browsers without built-in recognition |
 | `STT_BASE_URL` | OpenAI | Any OpenAI-compatible `/audio/transcriptions` endpoint (Groq, self-hosted Whisper…) |
 | `STT_MODEL` | `whisper-1` | Model name (e.g. `whisper-large-v3-turbo` on Groq) |
@@ -156,12 +168,17 @@ See [`.env.example`](.env.example).
 | POST | `/api/customers/{id}/alias` | Teach a nickname |
 | POST | `/api/customers/{id}/merge` | Fold a duplicate into `{into}` |
 | GET | `/api/backup` | Whole ledger as an SQLite file |
+| GET | `/api/collect?lang=` | Who to collect from, most urgent first, each with a ready WhatsApp link and last-reminded time |
+| POST | `/api/customers/{id}/reminded` | Log a reminder (`whatsapp`, `call`, `sms`, `in_person`) |
+| POST | `/api/customers/{id}/share/reset` | New statement link; the old one stops working |
+| GET | `/api/reports` | 8 weeks of credit vs collected, last 30 days, collection rate, money age, top dues |
+| GET | `/s/{token}` | The customer's own statement page (public, read-only, unguessable link, rate-limited, `noindex`) |
 | POST | `/api/entries/{id}/cancel` | Cancel (soft) |
 | GET | `/api/summary` | Today's credit and collections, total pending, recent entries |
 | GET | `/api/customers` · `/api/customers/{id}` | Balances, history, WhatsApp reminder link |
 | PATCH | `/api/customers/{id}` | Save a phone number or a promise date (`""` clears it) |
 | GET | `/api/audit` | Every change, ever |
-| GET/PATCH | `/api/settings` | Shop name, PIN status |
+| GET/PATCH | `/api/settings` | Shop name, UPI ID, reminder tone, PIN status |
 | POST | `/api/auth/login` · `/logout` · `/pin` | Unlock, lock, set/change/remove PIN |
 | GET | `/api/export.csv` | Whole ledger as CSV |
 
@@ -174,12 +191,14 @@ See [`.env.example`](.env.example).
 | Browser speechSynthesis | Spoken replies | Free | Marathi voices are missing on some phones; falls back to the Hindi voice |
 | Optional LLM | Odd sentences | ~₹0.01 per entry with a small model | Off by default; rules parser is the fallback |
 | WhatsApp `wa.me` links | Reminders | Free | Owner presses send; no WhatsApp Business API needed |
+| UPI deep links + QR (`segno`, BSD) | Customer pays from the statement page | Free, no payment gateway | Money goes straight to the shop's own UPI ID; the shop records the payment (no automatic reconciliation without a gateway) |
 
 ## Roadmap
 - Pilot at my father's store and 10 nearby shops: measure the share of udhaar captured vs the notebook, seconds per entry, and recovery of 30+ day dues.
 - Android wrapper with on-device STT for no-network shops.
 - Promise reminders pushed to the owner each morning (today the collection list is one tap or one sentence away).
-- Customer-facing statement link (read-only, revocable) inside the WhatsApp reminder.
+- Payment gateway (UPI collect with webhooks) so a payment from the statement page records itself.
+- Scheduled morning reminder to the owner with the day's collection list.
 - Measure the parser on real shop recordings, not only on author-written sentences.
 
 ## License

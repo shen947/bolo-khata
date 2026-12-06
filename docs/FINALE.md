@@ -15,17 +15,22 @@
 3. Close every other tab. Zoom the page to 110% so the back row can read the amounts.
 
 ## The 3-minute demo (one story: Papa's counter, one evening)
-| # | Say | Point at |
-|---|---|---|
-| 1 | *"Ramesh ne 250 ka saman liya, kal dega"* | Read-back, the 5 s bar, it saves itself. "Kal" became a date. |
-| 2 | *"Sunita ne 500 jama kiye aur Pappu ne 90 ka doodh liya"* | Two entries from one breath, one confirmation. |
-| 3 | Switch to मरा. *"रमेशने 300 रुपयांचे सामान घेतले"* | Marathi, glued case marker split. |
-| 4 | *"Ramesh ka kitna baaki hai?"* | Spoken answer. |
-| 5 | Tap **आज किससे पैसे लेने हैं?** | Broken promise first, then 30+ day money. The red line: "₹X stuck for over a month". |
-| 6 | *"Ramesh ko yaad dilao"* | WhatsApp message with the exact balance and "you had said you would pay by…". |
-| 7 | *"Pichli entry cancel karo"* | Nothing is deleted; it's in the audit trail. |
+Before you start: Settings → UPI ID filled in, one customer (Ramesh) with your own phone number, so the WhatsApp reminder lands on your phone.
 
-Close: *"Every khata app asks the shopkeeper to fill a form. At the counter, the only input he has free is his voice."*
+| # | Do or say | Point at |
+|---|---|---|
+| 1 | Laptop, Home. *"Ramesh ne 250 ka saman liya, kal dega"* | Read-back, the 5 s bar, it saves itself. "Kal" became a promise date. |
+| 2 | *"Sunita ne 500 jama kiye aur Pappu ne 90 ka doodh liya"* | Two entries from one breath, one confirmation. |
+| 3 | Switch to मराठी. *"रमेशने 300 रुपयांचे सामान घेतले"* | Marathi, glued case marker split. |
+| 4 | Open **Collect** | Broken promises first, then 30+ days, each with a WhatsApp button and "last reminded". |
+| 5 | Tap WhatsApp on Ramesh | The message with the balance and the statement link. Open the link on your phone: balance, every entry, **Pay by UPI** and the **QR**. This is the moment: record → remind → get paid. |
+| 6 | Back on Collect | "Reminded 1 today". Every reminder is logged. |
+| 7 | **Reports** | Credit vs collected each week, collection rate, money stuck for 30+ days. |
+| 8 | *"Pichli entry cancel karo"* | Nothing is deleted; it's in the audit trail. |
+
+Close: *"Every khata app asks the shopkeeper to fill a form. At the counter, the only input he has free is his voice. Bolo Khata turns that voice into a reminder the customer can pay from."*
+
+If the mic fails at any step, tap one of the example sentences under the mic: same parser, same result.
 
 ## If something fails on stage
 | Failure | Do this, without apologising |
@@ -37,7 +42,8 @@ Close: *"Every khata app asks the shopkeeper to fill a form. At the counter, the
 | Laptop dies | Open the deployed Render link on the phone (if you deployed one), otherwise play the screen recording. |
 
 ## Questions judges are likely to ask
-- **Why not Khatabook / OkCredit?** They are forms: pick customer, type amount, pick credit/debit. Here one sentence does all three, and promises ("kal dega") are first-class.
+- **Why not Khatabook / OkCredit?** They are forms: pick customer, type amount, pick credit/debit. Here one sentence does all three, promises ("kal dega") are first-class, and the same reminder-with-UPI loop they are known for is one voice command away.
+- **Does the UPI payment record itself?** Not yet: money goes straight to the shop's own UPI ID with no gateway and no fees, and the shop says "Ramesh ne 280 UPI kiye". A gateway with webhooks is the next step.
 - **Accuracy?** 73-sentence regression set, CI fails under 92%. Honest limit: written by me, not real shop audio; measuring on real recordings is the first pilot task. Chrome's alternative readings are cross-checked server-side.
 - **Cost per shop?** ₹0 by default (Chrome speech, browser voices, SQLite). Optional hosted Whisper about ₹0.5 per minute of audio; one entry is about 3 seconds.
 - **Privacy?** No audio stored, data on the shop's own machine, PIN lock, backups strip login sessions.

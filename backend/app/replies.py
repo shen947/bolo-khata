@@ -181,6 +181,26 @@ T = {
         "mr": "आज कोणाचे वचन किंवा जुनी बाकी नाही. छान!",
         "en": "No promises due and no old balances today. Nice.",
     },
+    "reminder_firm": {
+        "hi": "{name} जी, {shop} पर आपका ₹{bal} काफ़ी समय से बाकी है। कृपया आज ही जमा करें।",
+        "mr": "{name}, {shop} येथे आपले ₹{bal} बरेच दिवस बाकी आहेत. कृपया आजच जमा करा.",
+        "en": "{name} ji, ₹{bal} has been pending at {shop} for a while. Please clear it today.",
+    },
+    "reminder_overdue_firm": {
+        "hi": "{name} जी, {shop} पर आपका ₹{bal} बाकी है। आपने {when} तक देने को कहा था, वह तारीख निकल गई। कृपया आज ही जमा करें।",
+        "mr": "{name}, {shop} येथे आपले ₹{bal} बाकी आहेत. आपण {when} पर्यंत देणार होता, ती तारीख गेली. कृपया आजच जमा करा.",
+        "en": "{name} ji, ₹{bal} is pending at {shop}. You had promised to pay by {when} and that date has passed. Please clear it today.",
+    },
+    "reminder_link": {
+        "hi": "पूरा हिसाब और UPI से भुगतान: {url}",
+        "mr": "संपूर्ण हिशोब आणि UPI ने पेमेंट: {url}",
+        "en": "Full statement and pay by UPI: {url}",
+    },
+    "reminder_link_nopay": {
+        "hi": "पूरा हिसाब देखें: {url}",
+        "mr": "संपूर्ण हिशोब पहा: {url}",
+        "en": "See the full statement: {url}",
+    },
     "reminder_overdue": {
         "hi": "नमस्ते {name} जी, {shop} पर आपका ₹{bal} बाकी है। आपने {when} तक देने को कहा था। कृपया जमा कर दीजिए। धन्यवाद 🙏",
         "mr": "नमस्कार {name}, {shop} येथे आपले ₹{bal} बाकी आहेत. आपण {when} पर्यंत देण्याचे सांगितले होते. कृपया जमा करावे. धन्यवाद 🙏",
