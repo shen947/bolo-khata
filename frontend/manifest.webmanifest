@@ -1,10 +1,52 @@
 {
-  "name": "Bolo Khata — बोलो खाता",
+  "name": "Bolo Khata, बोलो खाता",
   "short_name": "Bolo Khata",
-  "description": "Voice-first udhaar ledger for kirana shops. Speak once, it's recorded.",
+  "description": "Voice-first udhaar ledger for kirana shops. Say the entry, remind on WhatsApp, get paid by UPI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF3DD",
-  "theme_color": "#D2281A",
-  "icons": [{ "src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#F6F5F2",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "hi",
+  "orientation": "portrait-primary",
+  "categories": [
+    "finance",
+    "business",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "वसूली / Collect",
+      "url": "/#/collect"
+    },
+    {
+      "name": "ग्राहक / Customers",
+      "url": "/#/customers"
+    }
+  ]
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2026-12-06)
+
+Made for shopkeepers who read slowly or not at all.
+
+- **First-run welcome**: pick a language from three big cards (written in all three scripts), hear a spoken welcome, then four picture steps: tap the mic, say it, wait, remind on WhatsApp.
+- **Spoken help on every screen**: a "Listen" button reads out what the screen is for, in Hindi, Marathi or English.
+- **Large text** setting that scales the whole app.
+- **Install to home screen**: PNG and maskable icons, manifest shortcuts to Collect and Customers, and an install button in Settings where the browser allows it.
+- **Motion with a purpose**: screens rise in, the mic ripples while it listens, a check pops when an entry is saved, totals count up once. All of it is off when the phone asks for reduced motion.
+- Dates use 0-9 digits in Hindi and Marathi, matching amounts.
+- Header fits 320px phones.
+
 ## 2.0.0 (6 Dec 2026): record, remind, get paid
 - **Rebuilt interface** in a professional, fintech-style system: an app shell with a sidebar on laptops and a bottom bar with a raised mic on phones (speak from any screen); KPI cards; status pills; avatars; a proper ledger table. Inter + Noto Sans Devanagari, self-hosted. Warm neutrals, near-black ink, one sindoor red for the mic and brand, red/green only where money moves. Replaces the v1.4 "Signboard" look.
 - **Collect** screen: everyone who owes money, most urgent first (broken promises, due today, 30+ days, the rest), filter tabs with counts, a WhatsApp and a Call button per person, and when each was last reminded. Every reminder is logged (`/api/customers/{id}/reminded`); the nav shows how many need chasing.

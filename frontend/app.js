@@ -208,10 +208,56 @@
     no_speech: { hi: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome खोलें या नीचे लिखें।", mr: "या ब्राउझरमध्ये आवाज चालत नाही. Chrome वापरा किंवा खाली लिहा.", en: "Voice isn't supported in this browser. Use Chrome, or type below." },
     mic_denied: { hi: "माइक की अनुमति दीजिए।", mr: "माइकची परवानगी द्या.", en: "Please allow microphone access." },
     didnt_hear: { hi: "कुछ सुनाई नहीं दिया। फिर से दबाइए।", mr: "काही ऐकू आले नाही. पुन्हा दाबा.", en: "Didn't catch anything. Tap again." },
+    // spoken help, one per screen: what this screen is for, in plain words
+    listen_help: { hi: "सुनिए", mr: "ऐका", en: "Listen" },
+    help_home: { hi: "यह होम है। लाल माइक दबाइए और बोलिए, जैसे: रमेश ने ढाई सौ का सामान लिया, कल देगा। ऐप पढ़कर सुनाएगा और पाँच सेकंड में अपने-आप सेव कर देगा। ऊपर कुल बाकी दिखता है, दाईं ओर उन लोगों की लिस्ट है जिनसे आज पैसे लेने हैं।",
+      mr: "हे होम आहे. लाल माइक दाबा आणि बोला, जसे: रमेशने अडीचशे रुपयांचे सामान घेतले, उद्या देईल. अॅप वाचून दाखवेल आणि पाच सेकंदात आपोआप सेव्ह करेल. वर एकूण बाकी दिसते, आणि ज्यांच्याकडून आज पैसे घ्यायचे त्यांची यादी दिसते.",
+      en: "This is home. Tap the red mic and say something like: Ramesh took 250 on credit, will pay tomorrow. The app reads it back and saves it by itself in five seconds. At the top you see the total to collect, and the list of people to collect from today." },
+    help_customers: { hi: "यह सब ग्राहकों की लिस्ट है। लाल रकम का मतलब ग्राहक को पैसे देने हैं। किसी नाम पर दबाइए, उसका पूरा हिसाब खुलेगा। ऊपर नाम खोज सकते हैं।",
+      mr: "ही सर्व ग्राहकांची यादी आहे. लाल रक्कम म्हणजे ग्राहकाने पैसे द्यायचे आहेत. नावावर दाबा, संपूर्ण हिशोब उघडेल. वर नाव शोधू शकता.",
+      en: "This is the list of all customers. A red amount means the customer owes you. Tap a name to open their full account. You can search for a name at the top." },
+    help_customer: { hi: "यह एक ग्राहक का पूरा हिसाब है। बड़ी लाल रकम बाकी है। हरा WhatsApp बटन दबाइए, याद-संदेश तैयार मिलेगा, बस भेजना है। उधार दिया या पैसे मिले बटन से हाथ से भी एंट्री कर सकते हैं।",
+      mr: "हा एका ग्राहकाचा संपूर्ण हिशोब आहे. मोठी लाल रक्कम बाकी आहे. हिरवे WhatsApp बटण दाबा, आठवण संदेश तयार मिळेल, फक्त पाठवा. उधार दिले किंवा पैसे मिळाले बटणाने हातानेही नोंद करू शकता.",
+      en: "This is one customer's full account. The big red amount is what they owe. Tap the green WhatsApp button and the reminder is ready, just send it. You can also add an entry by hand with Gave credit or Got payment." },
+    help_collect: { hi: "यह वसूली की लिस्ट है। सबसे ऊपर वे लोग हैं जिनका वादा टूट गया या जिनका पैसा सबसे पुराना है। हर नाम के आगे हरा WhatsApp बटन है। दबाइए और भेज दीजिए। ग्राहक को लिंक मिलेगा जिससे वह UPI से भुगतान कर सकता है।",
+      mr: "ही वसुलीची यादी आहे. सर्वात वर ते लोक आहेत ज्यांचे वचन मोडले किंवा ज्यांचे पैसे सर्वात जुने आहेत. प्रत्येक नावापुढे हिरवे WhatsApp बटण आहे. दाबा आणि पाठवा. ग्राहकाला लिंक मिळेल ज्यावरून तो UPI ने पैसे भरू शकतो.",
+      en: "This is your collection list. At the top are people who broke a promise or whose money is oldest. Each name has a green WhatsApp button. Tap it and send. The customer gets a link to pay you by UPI." },
+    help_reports: { hi: "यह रिपोर्ट है। लाल डंडे बताते हैं हर हफ़्ते कितना उधार दिया, हरे बताते हैं कितना वापस आया। नीचे सबसे बड़े बाकी वाले लोग हैं।",
+      mr: "हा अहवाल आहे. लाल खांब दर आठवड्याला किती उधार दिले ते दाखवतात, हिरवे किती परत आले ते. खाली सर्वात मोठी बाकी असलेले लोक आहेत.",
+      en: "These are your reports. Red bars show the credit you gave each week, green bars what came back. Below are the people who owe the most." },
+    help_settings: { hi: "यह सेटिंग है। यहाँ दुकान का नाम और UPI ID डालिए, ताकि ग्राहक सीधे भुगतान कर सके। बड़े अक्षर चालू कर सकते हैं, और PIN लगा सकते हैं।",
+      mr: "हे सेटिंग आहे. इथे दुकानाचे नाव आणि UPI ID टाका, म्हणजे ग्राहक थेट पैसे भरू शकेल. मोठी अक्षरे चालू करू शकता, आणि PIN लावू शकता.",
+      en: "These are settings. Add your shop name and UPI ID here so customers can pay you directly. You can turn on large text and set a PIN." },
+    // onboarding
+    ob_lang: { hi: "अपनी भाषा चुनिए", mr: "तुमची भाषा निवडा", en: "Choose your language" },
+    ob_hello: { hi: "नमस्ते! बोलो खाता में आपका स्वागत है। अब उधार लिखने की ज़रूरत नहीं, बस बोलिए।", mr: "नमस्कार! बोलो खाता मध्ये तुमचे स्वागत आहे. आता उधार लिहायची गरज नाही, फक्त बोला.", en: "Welcome to Bolo Khata. No more writing down udhaar. Just say it." },
+    ob_title: { hi: "उधार बोलिए, लिखिए मत", mr: "उधार बोला, लिहू नका", en: "Say the udhaar. Don't write it." },
+    ob_s1: { hi: "माइक दबाइए", mr: "माइक दाबा", en: "Tap the mic" },
+    ob_s1b: { hi: "ब्राउज़र पूछे तो “अनुमति दें”", mr: "ब्राउझरने विचारल्यास “परवानगी द्या”", en: "Allow the microphone when asked" },
+    ob_s2: { hi: "बोलिए", mr: "बोला", en: "Say it" },
+    ob_s2b: { hi: "“रमेश ने 250 का सामान लिया, कल देगा”", mr: "“रमेशने 250 चे सामान घेतले, उद्या देईल”", en: "“Ramesh took 250 on credit, will pay tomorrow”" },
+    ob_s3: { hi: "सुनिए और रुकिए", mr: "ऐका आणि थांबा", en: "Listen and wait" },
+    ob_s3b: { hi: "5 सेकंड में अपने-आप सेव", mr: "5 सेकंदात आपोआप सेव्ह", en: "It saves by itself in 5 seconds" },
+    ob_s4: { hi: "WhatsApp से याद दिलाइए", mr: "WhatsApp ने आठवण करा", en: "Remind on WhatsApp" },
+    ob_s4b: { hi: "ग्राहक लिंक से UPI भुगतान करेगा", mr: "ग्राहक लिंकवरून UPI ने पैसे भरेल", en: "The customer pays by UPI from the link" },
+    ob_start: { hi: "शुरू करें", mr: "सुरू करा", en: "Start" },
+    ob_next: { hi: "आगे", mr: "पुढे", en: "Next" },
+    // settings additions
+    s_display: { hi: "दिखावट", mr: "दिसणे", en: "Display" },
+    s_text: { hi: "अक्षरों का आकार", mr: "अक्षरांचा आकार", en: "Text size" },
+    s_text_n: { hi: "सामान्य", mr: "सामान्य", en: "Normal" },
+    s_text_l: { hi: "बड़े अक्षर", mr: "मोठी अक्षरे", en: "Large" },
+    s_install: { hi: "फ़ोन पर ऐप की तरह रखें", mr: "फोनवर अॅपसारखे ठेवा", en: "Add to your phone like an app" },
+    s_install_help: { hi: "होम स्क्रीन पर आइकन बन जाएगा, बिना ब्राउज़र खोले खुलेगा।", mr: "होम स्क्रीनवर आयकॉन येईल, ब्राउझर न उघडता उघडेल.", en: "Puts an icon on your home screen that opens without the browser." },
+    s_install_btn: { hi: "होम स्क्रीन पर जोड़ें", mr: "होम स्क्रीनवर जोडा", en: "Add to home screen" },
+    s_install_ios: { hi: "Chrome मेनू (⋮) में “होम स्क्रीन पर जोड़ें” चुनिए।", mr: "Chrome मेनू (⋮) मध्ये “होम स्क्रीनवर जोडा” निवडा.", en: "In the Chrome menu (⋮) choose “Add to Home screen”." },
+    s_tour: { hi: "शुरुआती परिचय फिर से देखें", mr: "सुरुवातीची ओळख पुन्हा पहा", en: "Show the welcome again" },
+    saved_check: { hi: "सेव हो गया", mr: "सेव्ह झाले", en: "Saved" },
     error: { hi: "कुछ गड़बड़ हुई। फिर कोशिश करें।", mr: "काहीतरी चुकले. पुन्हा प्रयत्न करा.", en: "Something went wrong. Try again." },
   };
   const SPEECH_LANG = { hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
-  const LOCALE = { hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
+  // latn digits everywhere: shopkeepers read 6 not ६ on dates, same as amounts
+  const LOCALE = { hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", en: "en-IN" };
   const REL = { hi: ["आज", "कल", "परसों"], mr: ["आज", "उद्या", "परवा"], en: ["today", "tomorrow", "day after tomorrow"] };
 
   // ================================================================ state + helpers
@@ -274,6 +320,10 @@
     down: svg(`<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>`),
     check: svg(`<path d="m5 12 5 5 9-10"/>`),
     x: svg(`<path d="M6 6l12 12M18 6 6 18"/>`),
+    quote: svg(`<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 10.5h6M9 13.5h4"/>`),
+    speaker: svg(`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>`),
+    install: svg(`<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>`),
+    store: svg(`<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16v1a2.7 2.7 0 0 1-5.3.7 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10.5zM5 12.5V20h14v-7.5"/><path d="M10 20v-4h4v4"/>`),
   };
   function fillIcons(root = document) { $$("[data-icon]", root).forEach((el) => { el.outerHTML = ICON[el.dataset.icon] || ""; }); }
 
@@ -742,7 +792,8 @@
   let toastTimer;
   function toast(msg, onUndo) {
     const el = $("#toast");
-    el.innerHTML = `<span>${esc(msg)}</span>${onUndo ? `<button id="undoBtn" type="button">${t("undo")}</button>` : ""}`;
+    el.innerHTML = `<span class="toast-msg">${onUndo ? `<span class="tick">${ICON.check}</span>` : ""}<span>${esc(msg)}</span></span>${onUndo ? `<button id="undoBtn" type="button">${t("undo")}</button>` : ""}`;
+    el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
     el.hidden = false;
     if (onUndo) $("#undoBtn").onclick = () => { el.hidden = true; onUndo(); };
     clearTimeout(toastTimer);
@@ -756,9 +807,34 @@
   }
 
   // ================================================================ shared view parts
-  function pageHead(title, sub, actions = "") {
-    return `<header class="page-head"><div class="ph-text"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</div>${actions ? `<div class="head-actions">${actions}</div>` : ""}</header>`;
+  const listenBtn = (key) => `<button class="btn ghost listen" type="button" data-help="${key}" aria-label="${t("listen_help")}">${ICON.speaker}<span>${t("listen_help")}</span></button>`;
+  function pageHead(title, sub, actions = "", help = "") {
+    return `<header class="page-head"><div class="ph-text"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</div><div class="head-actions">${help ? listenBtn(help) : ""}${actions}</div></header>`;
   }
+  // spoken help: tap "Listen" and the screen explains itself (for anyone who reads slowly or not at all)
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-help]"); if (!b) return;
+    if (b.classList.contains("speaking")) { window.speechSynthesis?.cancel(); b.classList.remove("speaking"); return; }
+    $$("[data-help].speaking").forEach((x) => x.classList.remove("speaking"));
+    b.classList.add("speaking");
+    speak(t(b.dataset.help)).then(() => b.classList.remove("speaking"));
+  });
+  // numbers count up once when a screen first shows them (skipped when the user prefers less motion)
+  const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  function countUp(root) {
+    if (calm()) return;
+    $$("[data-count]", root).forEach((el) => {
+      const to = +el.dataset.count, pre = el.dataset.prefix || "", t0 = performance.now(), dur = 600;
+      if (!(to > 0)) return;
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = pre + Math.round(to * e).toLocaleString("en-IN");
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  const money = (v, cls = "") => `<div class="k-val num ${cls}" data-count="${Math.round(Math.abs(+v || 0))}" data-prefix="₹">${inr(v)}</div>`;
   function statusOf(c) {
     const today = todayIso();
     if (c.balance < 0) return ["blue", t("st_advance")];
@@ -787,12 +863,9 @@
 
   // ================================================================ home
   async function viewHome() {
-    const welcome = store.get("bk_welcomed") ? "" : `
-      <div class="welcome"><h2>${t("welcome_title")}</h2>
-        <ol><li>${t("welcome_1")}</li><li>${t("welcome_2")}</li><li>${t("welcome_3")}</li></ol>
-        <button class="btn outline sm" id="welcomeOk" type="button">${t("got_it")}</button></div>`;
+    const welcome = "";
     $("#view").innerHTML = `${pageHead(t("today"), esc(fmtDate(new Date(), { weekday: "long", day: "numeric", month: "long" })),
-        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`)}
+        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_home")}
       <section class="kpis" id="kpis">${[0, 1, 2, 3].map(() => `<div class="kpi skeleton"></div>`).join("")}</section>
       <div class="home-grid">
         <section class="card speak">
@@ -840,12 +913,13 @@
     if (!$("#kpis")) return;
     const overdue = s.promises.filter((p) => p.state === "overdue");
     $("#kpis").innerHTML = `
-      <div class="kpi hero"><div class="k-label">${t("k_outstanding")}</div><div class="k-val num">${inr(s.outstanding)}</div>
+      <div class="kpi hero"><div class="k-label">${t("k_outstanding")}</div>${money(s.outstanding)}
         <div class="k-sub">${s.customers_due === 1 ? t("k_outstanding_sub1") : t("k_outstanding_sub", { n: s.customers_due })}</div></div>
-      <div class="kpi"><div class="k-label">${t("k_given")}</div><div class="k-val num credit">${inr(s.today_given)}</div><div class="k-sub">${t("k_entries", { n: s.today_count })}</div></div>
-      <div class="kpi"><div class="k-label">${t("k_got")}</div><div class="k-val num payment">${inr(s.today_collected)}</div><div class="k-sub">${esc(fmtDate(new Date()))}</div></div>
+      <div class="kpi"><div class="k-label">${t("k_given")}</div>${money(s.today_given, "credit")}<div class="k-sub">${t("k_entries", { n: s.today_count })}</div></div>
+      <div class="kpi"><div class="k-label">${t("k_got")}</div>${money(s.today_collected, "payment")}<div class="k-sub">${esc(fmtDate(new Date()))}</div></div>
       <a class="kpi link" href="#/collect"><div class="k-label">${t("k_overdue")}</div><div class="k-val num ${overdue.length ? "credit" : ""}">${overdue.length || t("k_none")}</div>
         <div class="k-sub">${overdue.length ? esc(t("k_overdue_sub", { amt: inr(overdue.reduce((a, p) => a + p.balance, 0)) })) : esc(t("nothing_to_collect"))}</div></a>`;
+    if (!S.counted) { S.counted = true; countUp($("#kpis")); }
     const urgent = q.queue.filter((x) => x.reason !== "due");
     const list = (urgent.length ? urgent : q.queue).slice(0, 5);
     $("#collectList").innerHTML = list.length ? `<ul class="rows">${list.map((x) => `<li class="collect-row">
@@ -873,7 +947,7 @@
   // ================================================================ customers
   async function viewCustomers() {
     $("#view").innerHTML = `${pageHead(t("customers"), `<span id="custSub">&nbsp;</span>`,
-        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`)}
+        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_customers")}
       <div class="toolbar">
         <label class="search">${ICON.search}<input id="search" type="search" maxlength="60" placeholder="${t("search")}" aria-label="${t("search")}"></label>
         <div class="chips" role="radiogroup">${["all", "due", "overdue", "clear"].map((f) => `<button class="chip" type="button" role="radio" data-f="${f}">${t("f_" + f)}</button>`).join("")}</div>
@@ -928,7 +1002,7 @@
         <td class="num runbal">${e.running < 0 ? "−" : ""}${inr(e.running)}</td>
         <td class="act">${e.status === "active" ? `<button class="icon-btn sm" type="button" data-cancel="${e.id}" aria-label="${t("cancel_entry")}" title="${t("cancel_entry")}">${ICON.x}</button>` : ""}</td></tr>`).join("");
     $("#view").innerHTML = `
-      <a class="crumb" href="#/customers">${ICON.back}${t("back")}</a>
+      <div class="crumb-row"><a class="crumb" href="#/customers">${ICON.back}${t("back")}</a>${listenBtn("help_customer")}</div>
       <div class="cust-grid">
         <div class="cust-main">
           <section class="card cust-head">
@@ -1034,7 +1108,7 @@
     q.queue.forEach((x) => { if (counts[x.reason] !== undefined) counts[x.reason]++; });
     const list = S.collectFilter === "all" ? q.queue : q.queue.filter((x) => x.reason === S.collectFilter);
     $("#view").innerHTML = `${pageHead(t("collect_title"), esc(t("collect_sub", { n: q.count, amt: inr(q.total) })),
-        remindedToday ? `<span class="pill green lg">${ICON.check}${esc(t("reminded_today", { n: remindedToday }))}</span>` : "")}
+        remindedToday ? `<span class="pill green lg">${ICON.check}${esc(t("reminded_today", { n: remindedToday }))}</span>` : "", "help_collect")}
       ${s.upi_id ? "" : `<div class="banner">${ICON.rupee || ""}<span>${t("upi_nudge")}</span><a class="btn outline sm" href="#/settings">${t("set_upi_now")}</a></div>`}
       <div class="chips scroll" role="radiogroup">${["all", "overdue", "today", "old"].map((f) => `<button class="chip" type="button" role="radio" data-cf="${f}" aria-checked="${f === S.collectFilter}">${t("c_" + f)}<span class="chip-count num">${counts[f]}</span></button>`).join("")}</div>
       <section class="card flush">${list.length ? `<ul class="rows collect-list">${list.map((x) => `<li>
@@ -1066,12 +1140,12 @@
           <text x="${(x + b + 1.5).toFixed(1)}" y="${H - 9}" class="tick" text-anchor="middle">${esc(fmtDate(new Date(w.week + "T00:00:00")))}</text>`; }).join("")}
     </svg>`;
     const rate = r.last30.rate;
-    $("#view").innerHTML = `${pageHead(t("reports_title"), t("reports_sub"))}
+    $("#view").innerHTML = `${pageHead(t("reports_title"), t("reports_sub"), "", "help_reports")}
       <section class="kpis">
-        <div class="kpi hero"><div class="k-label">${t("r_out")}</div><div class="k-val num">${inr(r.outstanding)}</div>
+        <div class="kpi hero"><div class="k-label">${t("r_out")}</div>${money(r.outstanding)}
           <div class="k-sub">${r.customers_due === 1 ? t("k_outstanding_sub1") : t("k_outstanding_sub", { n: r.customers_due })}</div></div>
-        <div class="kpi"><div class="k-label">${t("r_collected")}</div><div class="k-val num payment">${inr(r.last30.collected)}</div><div class="k-sub">&nbsp;</div></div>
-        <div class="kpi"><div class="k-label">${t("r_given")}</div><div class="k-val num credit">${inr(r.last30.given)}</div><div class="k-sub">&nbsp;</div></div>
+        <div class="kpi"><div class="k-label">${t("r_collected")}</div>${money(r.last30.collected, "payment")}<div class="k-sub">&nbsp;</div></div>
+        <div class="kpi"><div class="k-label">${t("r_given")}</div>${money(r.last30.given, "credit")}<div class="k-sub">&nbsp;</div></div>
         <div class="kpi"><div class="k-label">${t("r_rate")}</div><div class="k-val num">${rate === null ? "–" : rate + "%"}</div>
           <div class="meter"><i data-w="${Math.min(100, rate || 0)}"></i></div><div class="k-sub">${t("r_rate_sub")}</div></div>
       </section>
@@ -1086,13 +1160,13 @@
         <section class="card"><div class="card-head"><h2>${t("r_export")}</h2></div><p class="help">${t("data_help")}</p>
           <div class="btn-row"><a class="btn outline sm" href="/api/export.csv" download>${ICON.down}${t("export_btn")}</a><a class="btn outline sm" href="/api/backup" download>${ICON.down}${t("backup_btn")}</a></div></section>
       </div>`;
-    sizeBars($("#view"));
+    sizeBars($("#view")); countUp($("#view"));
   }
 
   // ================================================================ settings
   async function viewSettings() {
     const s = await api("/api/settings");
-    $("#view").innerHTML = `${pageHead(t("nav_settings"), "")}
+    $("#view").innerHTML = `${pageHead(t("nav_settings"), "", "", "help_settings")}
       <div class="settings">
         <section class="card"><h2>${t("s_shop")}</h2>
           <form id="shopForm" class="form" novalidate>
@@ -1104,6 +1178,12 @@
             <p class="form-err" id="shopMsg" role="status"></p>
             <div><button class="btn ink" type="submit">${t("save_btn")}</button></div>
           </form></section>
+        <section class="card"><h2>${t("s_display")}</h2>
+          <div class="field"><span>${t("s_text")}</span><div class="seg" role="radiogroup">
+            <button type="button" role="radio" data-size="n">${t("s_text_n")}</button><button type="button" role="radio" data-size="l" class="big-a">${t("s_text_l")}</button></div></div>
+          <div class="field install-field"><span>${t("s_install")}</span><small>${t("s_install_help")}</small>
+            <div class="btn-row">${S.installEvt ? `<button class="btn outline sm" type="button" id="installBtn">${ICON.install}${t("s_install_btn")}</button>` : `<small class="muted">${t("s_install_ios")}</small>`}</div></div>
+          <button class="link-btn" type="button" id="tourBtn">${t("s_tour")}</button></section>
         <section class="card"><h2>${t("s_security")}</h2><p class="help">${s.pin_enabled ? t("set_pin_on") : t("set_pin_off")}</p>
           <form class="inline-form" id="pinForm">
             ${s.pin_enabled ? `<input id="curPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="${t("cur_pin")}" aria-label="${t("cur_pin")}">` : ""}
@@ -1117,6 +1197,11 @@
         <section class="card"><h2>${t("s_privacy")}</h2><p class="help">${t("privacy_help")}</p>${s.stt ? `<p class="help">${t("privacy_stt")}</p>` : ""}
           <p class="version">Bolo Khata v${esc(s.version)}</p></section>
       </div>`;
+    const paintSize = () => $$("[data-size]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === (store.get("bk_large") ? "l" : "n"))));
+    $$("[data-size]").forEach((b) => b.onclick = () => { store.set("bk_large", b.dataset.size === "l" ? "1" : ""); applySize(); paintSize(); });
+    paintSize();
+    if ($("#installBtn")) $("#installBtn").onclick = async () => { const e = S.installEvt; S.installEvt = null; e.prompt(); try { await e.userChoice; } catch (_) {} viewSettings(); };
+    $("#tourBtn").onclick = () => showOnboarding(true);
     let tone = s.reminder_tone;
     const paintTone = () => $$("[data-tone]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tone === tone)));
     $$("[data-tone]").forEach((b) => b.onclick = () => { tone = b.dataset.tone; paintTone(); });
@@ -1194,6 +1279,38 @@
   }
   addEventListener("keydown", (ev) => S.lockKeys && S.lockKeys(ev));
 
+  // ================================================================ first run: language, then four pictures
+  function showOnboarding(again = false) {
+    const ov = document.createElement("div");
+    ov.className = "onboard"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    document.body.appendChild(ov);
+    document.body.classList.add("sheet-open");
+    const langs = [["hi", "हिंदी", "नमस्ते"], ["mr", "मराठी", "नमस्कार"], ["en", "English", "Hello"]];
+    const step1 = () => {
+      ov.innerHTML = `<div class="ob-card">
+        <div class="ob-brand"><span class="logo-mark">${ICON.mic}</span><b>Bolo Khata</b></div>
+        <h1 class="ob-multi">${langs.map(([k]) => `<span>${esc(UI.ob_lang[k])}</span>`).join("")}</h1>
+        <div class="ob-langs">${langs.map(([k, name, hi]) => `<button type="button" data-ob-lang="${k}" class="${k === S.lang ? "on" : ""}"><b>${name}</b><span>${hi}</span>${ICON.chev}</button>`).join("")}</div>
+      </div>`;
+      $$("[data-ob-lang]", ov).forEach((b) => b.onclick = () => {
+        S.lang = b.dataset.obLang; store.set("bk_lang", S.lang); applyLang(); speak(t("ob_hello")); step2();
+      });
+    };
+    const pics = [["mic", "ob_s1", "ob_s1b"], ["quote", "ob_s2", "ob_s2b"], ["check", "ob_s3", "ob_s3b"], ["wa", "ob_s4", "ob_s4b"]];
+    const step2 = () => {
+      ov.innerHTML = `<div class="ob-card">
+        <h1>${t("ob_title")}</h1>
+        <ol class="ob-steps">${pics.map(([ic, a, b], i) => `<li class="d${i}"><span class="ob-ico i-${ic}">${ICON[ic]}</span><span><b>${t(a)}</b><small>${t(b)}</small></span></li>`).join("")}</ol>
+        <div class="ob-actions">${listenBtn("help_home")}<button class="btn brand lg" type="button" id="obStart">${t("ob_start")}</button></div>
+      </div>`;
+      $("#obStart").onclick = () => { window.speechSynthesis?.cancel(); store.set("bk_onboarded", "1"); store.set("bk_welcomed", "1"); ov.remove(); document.body.classList.remove("sheet-open"); router(); };
+      $("#obStart").focus();
+    };
+    again ? step2() : step1();
+  }
+  function applySize() { document.documentElement.classList.toggle("large", !!store.get("bk_large")); }
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); S.installEvt = e; });
+
   // ================================================================ router + chrome
   function setCounts(n) {
     for (const el of [$("#collectCount"), $("#collectCountTab")]) { if (!el) continue; el.hidden = !n; el.textContent = n > 99 ? "99+" : String(n); }
@@ -1217,6 +1334,7 @@
     const tab = h.startsWith("#/c/") || h === "#/customers" ? "customers" : h === "#/collect" ? "collect" : h === "#/reports" ? "reports" : h === "#/settings" ? "settings" : "home";
     $$("[data-tab]").forEach((a) => { a.classList.toggle("on", a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#view").dataset.view = tab;
+    const v = $("#view"); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
     window.scrollTo(0, 0);
     if (S.locked) return showLock();
     const go = h.startsWith("#/c/") ? viewCustomer(h.split("/")[2]) : h === "#/customers" ? viewCustomers() : h === "#/collect" ? viewCollect()
@@ -1247,8 +1365,9 @@
   (async () => {
     try { S.config = await api("/api/config"); paintShop(); } catch (_) {}
     if (!store.get("bk_lang") && S.config.default_lang) S.lang = S.config.default_lang;
+    applySize();
     applyLang();
-    try { const st = await api("/api/auth/status"); if (!st.unlocked) showLock(); else { router(); flushQueue(); } }
+    try { const st = await api("/api/auth/status"); if (!st.unlocked) showLock(); else { router(); flushQueue(); if (!store.get("bk_onboarded") && !store.get("bk_welcomed")) showOnboarding(); } }
     catch (_) { router(); }
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   })();
