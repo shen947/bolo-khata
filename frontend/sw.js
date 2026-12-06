@@ -1,11 +1,11 @@
 // Offline shell only. Ledger data (/api/*) is NEVER cached on the device, so a
 // locked or shared phone does not leak balances through Cache Storage.
-const CACHE = "bolo-khata-v4";
+const CACHE = "bolo-khata-v5";
 const SHELL = [
   "/", "/static/styles.css", "/static/app.js", "/static/icons/icon.svg", "/manifest.webmanifest",
-  "/static/fonts/mukta-devanagari-400-normal.woff2", "/static/fonts/mukta-devanagari-600-normal.woff2",
-  "/static/fonts/mukta-devanagari-800-normal.woff2", "/static/fonts/mukta-latin-400-normal.woff2",
-  "/static/fonts/mukta-latin-600-normal.woff2", "/static/fonts/mukta-latin-800-normal.woff2",
+  "/static/fonts/rozha-one-devanagari-400-normal.woff2", "/static/fonts/rozha-one-latin-400-normal.woff2",
+  "/static/fonts/hind-devanagari-400-normal.woff2", "/static/fonts/hind-devanagari-500-normal.woff2", "/static/fonts/hind-devanagari-600-normal.woff2",
+  "/static/fonts/hind-latin-400-normal.woff2", "/static/fonts/hind-latin-500-normal.woff2", "/static/fonts/hind-latin-600-normal.woff2",
 ];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(

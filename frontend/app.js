@@ -88,7 +88,7 @@
     welcome_3: { hi: "\"हाँ\" बोलिए, या 5 सेकंड रुकिए। सेव हो जाएगा। गलती हो तो \"वापस लें\"।", mr: "\"हो\" बोला, किंवा 5 सेकंद थांबा. सेव्ह होईल. चूक झाल्यास \"परत घ्या\".", en: "Say “yes”, or wait 5 seconds, and it saves. Made a mistake? Tap Undo." },
     got_it: { hi: "समझ गया", mr: "समजले", en: "Got it" },
     demo_banner: { hi: "ये नमूना खाते हैं, आपकी दुकान के नहीं।", mr: "ही नमुना खाती आहेत, तुमच्या दुकानाची नाहीत.", en: "These are sample accounts, not your shop's." },
-    demo_clear: { hi: "नमूना हटाकर अपनी दुकान शुरू करें", mr: "नमुना काढून तुमचे दुकान सुरू करा", en: "Clear samples and start my shop" },
+    demo_clear: { hi: "नमूना हटाएँ, दुकान शुरू करें", mr: "नमुना काढा, दुकान सुरू करा", en: "Clear samples, start my shop" },
     demo_sure: { hi: "पक्का? नमूना खाते हट जाएँगे। आपकी अपनी एंट्री नहीं हटेंगी।", mr: "नक्की? नमुना खाती जातील. तुमच्या स्वतःच्या नोंदी राहतील.", en: "Sure? Sample accounts will go. Anything you entered yourself stays." },
     yes_clear: { hi: "हाँ, हटाएँ", mr: "हो, काढा", en: "Yes, clear them" },
     keep: { hi: "नहीं, रहने दें", mr: "नाही, राहू द्या", en: "No, keep them" },
@@ -98,7 +98,7 @@
     remind_send: { hi: "WhatsApp पर भेजें", mr: "WhatsApp वर पाठवा", en: "Send on WhatsApp" },
     brief_btn: { hi: "आज किससे पैसे लेने हैं?", mr: "आज कोणाकडून पैसे घ्यायचे?", en: "Who do I collect from today?" },
     brief_say: { hi: "आज किससे पैसे लेने हैं", mr: "आज कोणाकडून पैसे घ्यायचे आहेत", en: "who should I remind today" },
-    r_overdue: { hi: "वादा टूटा · {when}", mr: "वचन मोडले · {when}", en: "Promise broken · {when}" },
+    r_overdue: { hi: "{when} का वादा टूटा", mr: "{when} चे वचन मोडले", en: "Promised {when}, not paid" },
     r_today: { hi: "आज देने का वादा", mr: "आज देण्याचे वचन", en: "Promised for today" },
     r_old: { hi: "{d} दिन से बाकी", mr: "{d} दिवसांपासून बाकी", en: "Owed for {d} days" },
     age_title: { hi: "बाकी पैसा कितना पुराना है", mr: "बाकी पैसे किती जुने आहेत", en: "How old the money owed is" },
@@ -644,9 +644,9 @@
     return `<li class="${e.status === "cancelled" ? "cancelled" : ""}">
       <span class="when num">${when(e.created_at)}</span>
       <span class="who">${showName ? `<a href="#/c/${e.customer_id}">${esc(e.customer_name)}</a>` : t(e.type)}
-        <small>${showName ? t(e.type) : ""}${e.note ? (showName ? " · " : "") + esc(e.note) : ""}
+        <small>${showName ? t(e.type) : ""}${e.note ? (showName ? ", " : "") + esc(e.note) : ""}
         ${!showName && e.status === "active" ? `<button class="mini-undo" data-cancel="${e.id}">${t("cancel_entry")}</button>` : ""}</small></span>
-      <span class="val num ${e.type}">${e.type === "credit" ? "+" : "−"}${inr(e.amount)}</span>
+      <span class="val num ${e.type}"><span class="sign">${e.type === "credit" ? "+" : "−"}</span>${inr(e.amount)}</span>
     </li>`;
   }
 
@@ -767,14 +767,14 @@
       <div class="cust-head">
         <h1>${esc(c.name)}</h1>
         <div class="bal num ${due ? "due" : "clear"}">${due ? inr(c.balance) : (c.balance < 0 ? t("advance") + " " + inr(c.balance) : t("clear"))}</div>
-        ${due ? `<div class="lbl">${t("owes")}${c.oldest_due_days > 7 ? " · " + esc(t("r_old", { d: c.oldest_due_days })) : ""}</div>` : ""}
+        ${due ? `<div class="lbl">${t("owes")}${c.oldest_due_days > 7 ? ", " + esc(t("r_old", { d: c.oldest_due_days })).toLowerCase() : ""}</div>` : ""}
       </div>
       <div class="actions">
         ${due ? `<a class="btn wa" href="${esc(c.whatsapp_url)}" target="_blank" rel="noopener noreferrer">${waIcon}${t("remind")}</a>` : ""}
       </div>
       ${due ? `<section class="promise-box" aria-label="${t("set_when")}">
         <div class="lbl">${t("set_when")}</div>
-        ${c.promise_date ? `<div class="p-now ${dayDiff(c.promise_date) < 0 ? "overdue" : ""}">${ICON.cal}${esc(t("promise_line", { when: whenLabel(c.promise_date) }))}${dayDiff(c.promise_date) < 0 ? " · " + t("p_overdue") : ""}</div>` : ""}
+        ${c.promise_date ? `<div class="p-now ${dayDiff(c.promise_date) < 0 ? "overdue" : ""}">${ICON.cal}${esc(t("promise_line", { when: whenLabel(c.promise_date) }))}${dayDiff(c.promise_date) < 0 ? ", " + t("p_overdue").toLowerCase() : ""}</div>` : ""}
         <form class="set-row" id="promiseForm">
           <input type="date" id="pDate" required min="${new Date().toLocaleDateString("en-CA")}" value="${esc(c.promise_date || "")}" aria-label="${t("set_when")}">
           <button class="btn ghost">${t("save_phone")}</button>
@@ -810,12 +810,12 @@
       if (!ev.target.open || $("#mergeSel").options.length > 1) return;
       const list = await api("/api/customers");
       $("#mergeSel").insertAdjacentHTML("beforeend", list.filter((x) => String(x.id) !== String(id))
-        .sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${x.id}">${esc(x.name)} · ${inr(x.balance)}</option>`).join(""));
+        .sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)} (${inr(x.balance)})</option>`).join(""));
     });
     $("#mergeForm").onsubmit = async (ev) => {
       ev.preventDefault();
       const sel = $("#mergeSel"); const into = sel.value; if (!into) return;
-      const target = sel.options[sel.selectedIndex].text.split(" · ")[0];
+      const target = sel.options[sel.selectedIndex].dataset.name;
       const m = $("#manageMsg");
       if (m.dataset.confirm !== into) { m.dataset.confirm = into; m.textContent = t("merge_sure", { a: c.name, b: target }); m.classList.add("err"); return; }
       try { await api(`/api/customers/${id}/merge`, { method: "POST", body: { into: +into } }); location.hash = `#/c/${into}`; } catch (_) {}

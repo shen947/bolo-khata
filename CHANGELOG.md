@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (6 Dec 2026): Signboard redesign
+- New visual identity, "Signboard": cream paper, brown-black ink and one sindoor-vermilion spot, like a painted shop board or a printed bill book. Adapted from Hallmark's Halftone theme.
+- Type: Rozha One (Devanagari + Latin display) paints every amount and heading; Hind sets everything else. Both self-hosted (OFL, Indian Type Foundry), replacing Mukta. Ultra/Chivo were not used because they have no Devanagari.
+- The vermilion signboard header with a dot screen fading in from the right; ruled lists (3px ink rule, hairlines between rows); square wells; 3px control radius.
+- Stylesheet rewritten around one token block; every spacing value on the 4px grid; disabled states; reduced-motion fallback; balanced headings; meta description; new app icon and theme colour.
+- Hallmark's sloplint: 0 FAIL, 0 REFLEX, 0 WARN on the static checks; 0 FAIL on the rendered checks (after fixing the focus ring on the red header and a label that wrapped at 320px).
+- Considered and not taken: a React rewrite on Meta's Astryx (Butter theme). A prototype looked generic, its fonts have no Devanagari, and it meant rewriting every voice flow a week before the finale.
+
 ## 1.3.0 (6 Dec 2026), for the finale
 - **Several entries in one sentence**: "Ramesh ne 200 liya aur Sunita ne 500 jama kiye" → one card, one confirmation, one undo for all. Splits on aur / and / और / आणि / commas only when every piece is a complete entry; an unclear name falls back to asking one at a time.
 - **Best-of-N speech readings**: the browser's alternative transcripts go to the server, which keeps the first unless another is clearly more complete.
