@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2 (2026-12-08)
+
+- **The shop's language is remembered on the server**, not only in the browser. A refresh, a new phone, or a browser that clears its storage (private tabs, in-app browsers) opens in the shop's language.
+- New **App language** setting (Settings › Display). Choosing a language anywhere also sets the shop default. `DEFAULT_LANG` env var is the fallback.
+- The welcome shows which language is already selected, and a refresh after choosing a language no longer restarts it.
+
 ## 2.1.1 (2026-12-06)
 
 - `UPI_ID` environment variable: the pay button keeps working on hosts that wipe the disk on restart, such as Render's free plan. A UPI ID saved in Settings still wins.

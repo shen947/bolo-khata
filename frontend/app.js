@@ -245,6 +245,8 @@
     // settings additions
     s_display: { hi: "दिखावट", mr: "दिसणे", en: "Display" },
     s_text: { hi: "अक्षरों का आकार", mr: "अक्षरांचा आकार", en: "Text size" },
+    s_lang: { hi: "ऐप की भाषा", mr: "अॅपची भाषा", en: "App language" },
+    s_lang_help: { hi: "दुकान के हर फ़ोन पर यही भाषा खुलेगी।", mr: "दुकानाच्या प्रत्येक फोनवर हीच भाषा उघडेल.", en: "Every phone in the shop opens in this language." },
     s_text_n: { hi: "सामान्य", mr: "सामान्य", en: "Normal" },
     s_text_l: { hi: "बड़े अक्षर", mr: "मोठी अक्षरे", en: "Large" },
     s_install: { hi: "फ़ोन पर ऐप की तरह रखें", mr: "फोनवर अॅपसारखे ठेवा", en: "Add to your phone like an app" },
@@ -1179,6 +1181,8 @@
             <div><button class="btn ink" type="submit">${t("save_btn")}</button></div>
           </form></section>
         <section class="card"><h2>${t("s_display")}</h2>
+          <div class="field"><span>${t("s_lang")}</span><small>${t("s_lang_help")}</small><div class="seg three" role="radiogroup">
+            <button type="button" role="radio" data-setlang="hi">हिंदी</button><button type="button" role="radio" data-setlang="mr">मराठी</button><button type="button" role="radio" data-setlang="en">English</button></div></div>
           <div class="field"><span>${t("s_text")}</span><div class="seg" role="radiogroup">
             <button type="button" role="radio" data-size="n">${t("s_text_n")}</button><button type="button" role="radio" data-size="l" class="big-a">${t("s_text_l")}</button></div></div>
           <div class="field install-field"><span>${t("s_install")}</span><small>${t("s_install_help")}</small>
@@ -1197,6 +1201,7 @@
         <section class="card"><h2>${t("s_privacy")}</h2><p class="help">${t("privacy_help")}</p>${s.stt ? `<p class="help">${t("privacy_stt")}</p>` : ""}
           <p class="version">Bolo Khata v${esc(s.version)}</p></section>
       </div>`;
+    $$("[data-setlang]").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.setlang === S.lang)); b.onclick = () => { setLang(b.dataset.setlang); viewSettings(); }; });
     const paintSize = () => $$("[data-size]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === (store.get("bk_large") ? "l" : "n"))));
     $$("[data-size]").forEach((b) => b.onclick = () => { store.set("bk_large", b.dataset.size === "l" ? "1" : ""); applySize(); paintSize(); });
     paintSize();
@@ -1290,10 +1295,10 @@
       ov.innerHTML = `<div class="ob-card">
         <div class="ob-brand"><span class="logo-mark">${ICON.mic}</span><b>Bolo Khata</b></div>
         <h1 class="ob-multi">${langs.map(([k]) => `<span>${esc(UI.ob_lang[k])}</span>`).join("")}</h1>
-        <div class="ob-langs">${langs.map(([k, name, hi]) => `<button type="button" data-ob-lang="${k}" class="${k === S.lang ? "on" : ""}"><b>${name}</b><span>${hi}</span>${ICON.chev}</button>`).join("")}</div>
+        <div class="ob-langs">${langs.map(([k, name, hi]) => `<button type="button" data-ob-lang="${k}" class="${k === S.lang ? "on" : ""}" aria-pressed="${k === S.lang}"><b>${name}</b><span>${hi}</span>${k === S.lang ? `<span class="ob-tick">${ICON.check}</span>` : ICON.chev}</button>`).join("")}</div>
       </div>`;
       $$("[data-ob-lang]", ov).forEach((b) => b.onclick = () => {
-        S.lang = b.dataset.obLang; store.set("bk_lang", S.lang); applyLang(); speak(t("ob_hello")); step2();
+        setLang(b.dataset.obLang); store.set("bk_onboarded", "1"); speak(t("ob_hello")); step2();
       });
     };
     const pics = [["mic", "ob_s1", "ob_s1b"], ["quote", "ob_s2", "ob_s2b"], ["check", "ob_s3", "ob_s3b"], ["wa", "ob_s4", "ob_s4b"]];
@@ -1343,6 +1348,13 @@
     if (tab !== "home" && tab !== "collect") refreshCounts();
   }
   function paintShop() { $("#shopName").textContent = S.config.shop_name || ""; $("#shopNameTop").textContent = S.config.shop_name || ""; }
+  // Language is remembered twice: on this phone (localStorage) and as the shop's default on the server,
+  // so a refresh, a new phone, or a browser that clears storage still opens in the shop's language.
+  function setLang(l, share = true) {
+    if (!["hi", "mr", "en"].includes(l)) return;
+    S.lang = l; store.set("bk_lang", l); applyLang();
+    if (share) api("/api/settings", { method: "PATCH", body: { default_lang: l } }).then((r) => { if (r && S.config) S.config.default_lang = r.default_lang; }).catch(() => {});
+  }
   function applyLang() {
     document.documentElement.lang = S.lang;
     $$(".langs button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === S.lang)));
@@ -1350,7 +1362,7 @@
     $("#fab").setAttribute("aria-label", t("tap"));
     renderOffline();
   }
-  $$(".langs button").forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; store.set("bk_lang", S.lang); applyLang(); router(); });
+  $$(".langs button").forEach((b) => b.onclick = () => { setLang(b.dataset.lang); router(); });
   $("#fab").onclick = onMic;
   $("#sideSpeak").onclick = onMic;
 

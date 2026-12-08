@@ -19,8 +19,20 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
+
+
+LANGS = ("hi", "mr", "en")
+
+
+def default_lang():
+    """The shop's language: saved in Settings, else DEFAULT_LANG env, else Hindi."""
+    v = db.get_setting("default_lang")
+    if v in LANGS:
+        return v
+    env = os.getenv("DEFAULT_LANG", "hi")
+    return env if env in LANGS else "hi"
 
 
 def upi_id():
@@ -195,6 +207,7 @@ class SettingsIn(BaseModel):
     shop_name: Optional[str] = Field(None, max_length=60)
     upi_id: Optional[str] = Field(None, max_length=100)
     reminder_tone: Optional[Literal["polite", "firm"]] = None
+    default_lang: Optional[Literal["hi", "mr", "en"]] = None
 
     @field_validator("upi_id")
     @classmethod
@@ -224,7 +237,7 @@ def health():
 @app.get("/api/config")
 def config():
     return {"shop_name": shop_name(), "llm": llm.enabled(), "stt": stt.enabled(), "demo": db.has_demo(),
-            "default_lang": os.getenv("DEFAULT_LANG", "hi"), "version": VERSION}
+            "default_lang": default_lang(), "version": VERSION}
 
 
 @app.get("/api/summary")
@@ -297,7 +310,7 @@ def get_settings():
     return {"shop_name": shop_name(), "pin_enabled": security.pin_enabled(),
             "store_transcripts": db.STORE_TRANSCRIPTS, "llm": llm.enabled(), "stt": stt.enabled(),
             "demo": db.has_demo(), "version": VERSION, "upi_id": upi_id() or "",
-            "reminder_tone": db.get_setting("reminder_tone") or "polite"}
+            "reminder_tone": db.get_setting("reminder_tone") or "polite", "default_lang": default_lang()}
 
 
 @app.patch("/api/settings")
@@ -309,6 +322,8 @@ def patch_settings(body: SettingsIn):
         db.set_setting("upi_id", body.upi_id or None)
     if body.reminder_tone:
         db.set_setting("reminder_tone", body.reminder_tone)
+    if body.default_lang:
+        db.set_setting("default_lang", body.default_lang)
     return get_settings()
 
 
@@ -756,7 +771,7 @@ def public_statement(token: str, lang: Optional[str] = None):
     c = db.customer_by_token(token)
     if not c:
         return HTMLResponse(statement.not_found(), 404, headers=statement.HEADERS)
-    lang = lang if lang in ("hi", "mr", "en") else os.getenv("DEFAULT_LANG", "hi")
+    lang = lang if lang in LANGS else default_lang()
     html = statement.render(c, db.customer_entries(c["id"], 60), shop_name(), upi_id(), lang)
     return HTMLResponse(html, headers=statement.HEADERS)
 

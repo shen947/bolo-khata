@@ -182,3 +182,22 @@ def test_upi_id_env_fallback(monkeypatch):
         assert main.upi_id() == "mine@okicici"
     finally:
         main.db.set_setting("upi_id", old)
+
+
+def test_shop_default_language(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    c = TestClient(main.app)
+    old = main.db.get_setting("default_lang")
+    main.db.set_setting("default_lang", None)
+    try:
+        monkeypatch.setenv("DEFAULT_LANG", "mr")
+        assert c.get("/api/config").json()["default_lang"] == "mr"
+        monkeypatch.setenv("DEFAULT_LANG", "xx")
+        assert c.get("/api/config").json()["default_lang"] == "hi"
+        r = c.patch("/api/settings", json={"default_lang": "en"})
+        assert r.status_code == 200 and r.json()["default_lang"] == "en"
+        assert c.get("/api/config").json()["default_lang"] == "en"
+        assert c.patch("/api/settings", json={"default_lang": "fr"}).status_code == 422
+    finally:
+        main.db.set_setting("default_lang", old)
