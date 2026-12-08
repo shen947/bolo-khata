@@ -594,3 +594,9 @@ html.large .app, html.large .sheet-card, html.large .toast, html.large .onboard 
 @media (max-width: 420px) { .page-head { flex-wrap: wrap; } .page-head .head-actions { flex: 1 1 auto; justify-content: flex-end; max-width: 100%; } }
 .logo-text b { white-space: nowrap; }
 @media (max-width: 359px) { .topbar .logo-text { display: none; } }
+.ob-langs button.on { border-width: 2px; padding: 11px 19px; }
+.ob-tick { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--white); display: grid; place-items: center; flex: none; }
+.ob-tick .ico { width: 18px; height: 18px; stroke-width: 2.6; }
+.ob-langs button span.ob-tick { color: var(--white); }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.card .field + .field { margin-top: 16px; }
