@@ -145,7 +145,43 @@ async def main():
         await pg.fill("#curPin", "1234"); await pg.click("#pinRemove"); await pg.wait_for_timeout(600)
         check("pin removed", not api("/api/settings")["pin_enabled"])
 
+        # 17b v2.2: off-script sentences
+        await pg.goto(B + "/#/"); await pg.wait_for_timeout(600)
+        r0 = bal("Ramesh Patil")
+        await pg.fill("#typeInput", "Ramesh Patil ka 50 kam kar do"); await pg.click("#typeForm button")
+        await pg.wait_for_selector("#yesBtn", timeout=5000)
+        check("kam kar do shows a payment", "payment" in (await pg.get_attribute(".slip", "class") or ""))
+        await pg.click("#yesBtn"); await pg.wait_for_timeout(800)
+        check("kam kar do lowers the balance", bal("Ramesh Patil") == r0 - 50, (r0, bal("Ramesh Patil")))
+        if await pg.is_visible("#toast"): await pg.wait_for_timeout(100)
+
+        await pg.fill("#typeInput", "Mohan ne 120 ka saman liya"); await pg.click("#typeForm button")
+        await pg.wait_for_selector("#trace", timeout=5000)
+        await pg.click("#trace summary"); await pg.wait_for_timeout(5800)        # longer than the 5 s auto-save
+        steps = await pg.inner_text("#trace ol")
+        check("trace explains the entry", "Rules parser" in steps and "credit word" in steps, steps[:200])
+        check("opening the trace pauses auto-save", await pg.is_visible("#yesBtn"))
+        await pg.screenshot(path="/tmp/trace.png", full_page=False)
+        await pg.click("#noBtn"); await pg.wait_for_timeout(500)
+
+        m0 = bal("Mohan Lal")
+        await pg.fill("#typeInput", "Mohan Lal ne poora hisaab clear kar diya"); await pg.click("#typeForm button")
+        await pg.wait_for_selector("#yesBtn", timeout=5000)
+        check("settle-up has no countdown", not await pg.is_visible(".countdown"))
+        await pg.screenshot(path="/tmp/settle.png", full_page=False)
+        await pg.wait_for_timeout(5800)
+        check("settle-up waits for a tap", await pg.is_visible("#yesBtn") and bal("Mohan Lal") == m0)
+        await pg.click("#yesBtn"); await pg.wait_for_timeout(800)
+        check("settle-up clears the balance", bal("Mohan Lal") == 0, bal("Mohan Lal"))
+
+        await pg.fill("#typeInput", "kaun kaun ka paisa baaki hai"); await pg.click("#typeForm button")
+        await pg.wait_for_timeout(1200)
+        owing = [c for c in api("/api/customers") if c["balance"] > 0]
+        check("who owes lists everyone", await pg.locator("#reply .rows li").count() == min(len(owing), 12))
+        await pg.screenshot(path="/tmp/dues.png", full_page=False)
+
         # 18 language switch
+        await pg.goto(B + "/#/settings"); await pg.wait_for_timeout(500)
         await pg.click(".topbar .langs [data-lang=mr]"); await pg.wait_for_timeout(500)
         check("marathi UI", "सेटिंग" in await pg.inner_text(".page-head"))
 

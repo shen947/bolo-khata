@@ -438,6 +438,20 @@ body.is-locked .tabs, body.is-locked .side-nav, body.is-locked .speak-cta { visi
 .s-meta, .s-heard { color: var(--text-3); font-size: var(--t-sm); }
 .s-promise { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--amber); }
 .s-promise .ico { width: 18px; height: 18px; }
+.s-infer { font-size: var(--t-sm); font-weight: 600; color: var(--payment); }
+/* "How it understood you" */
+.trace { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.trace summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; }
+.trace summary::-webkit-details-marker { display: none; }
+.trace summary::after { content: "▾"; margin-left: auto; color: var(--text-3); transition: transform .15s var(--ease); }
+.trace[open] summary::after { transform: rotate(180deg); }
+.trace ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
+.trace li { display: grid; grid-template-columns: minmax(84px, 30%) 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: var(--t-sm); counter-increment: step; }
+.trace li:last-child { border-bottom: 0; }
+.tr-k { color: var(--text-3); }
+.tr-k::before { content: counter(step) ". "; font-variant-numeric: tabular-nums; }
+.tr-v { color: var(--text); overflow-wrap: anywhere; display: grid; gap: 2px; }
+.tr-v small { color: var(--text-3); font-size: var(--t-xs); }
 .countdown { height: 4px; background: var(--sunken); border-radius: var(--r-pill); overflow: hidden; margin-top: 16px; }
 .countdown i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; }
 .note { color: var(--text-3); font-size: var(--t-sm); margin-top: 8px; }

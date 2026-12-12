@@ -47,7 +47,8 @@ MARKERS_POSS = {"ka", "ki", "ke", "che", "chi", "cha", "kade", "iance", "ianche"
 QUESTION = {"kitna", "kitne", "kitni", "kitana", "kitane", "kitani", "kiti", "kitni", "how", "much", "balance", "bakaia", "bakaya", "owe", "owes", "due", "batao", "bolo", "sangha", "sanga", "?"}
 DUE_WORDS = {"baki", "baaki", "bakaia", "balance", "due", "owe", "owes", "pending", "outstanding", "lene", "dene", "udhar", "hisab", "hisaab"}
 TODAY = {"aj", "aaj", "today"}
-WHO = {"kis", "kisne", "kisko", "kisse", "kisase", "kinse", "kinko", "konakadun", "kunakadun", "kunala", "kon", "kaun", "kaunse", "who", "kona", "konache", "konala", "konakade", "list", "sab", "sare", "sabhi"}
+WHO = {"kis", "kisne", "kisko", "kisse", "kisase", "kinse", "kinko", "konakadun", "kunakadun", "kunala", "kon", "kaun", "kaunse", "who", "kona", "konache", "konala", "konakade", "list", "sab", "sare", "sabhi",
+       "sabka", "sabki", "sabke", "sabaka", "sabaki", "sabake", "everyone", "everybody", "all", "sagle", "saglyanche"}
 TOP = {"sabse", "sabase", "jiada", "jada", "jyada", "ziada", "most", "highest", "top", "sarvat", "jast", "biggest"}
 TOTAL = {"kul", "total", "overall", "ekun", "milake", "milakar"}
 UNDO = {"cancel", "undo", "rad", "radd", "hatao", "hata", "delete", "galat", "mitao", "mita", "remove", "wrong", "kat", "kato", "katao", "rada", "kainsal", "kensal", "kansal"}
@@ -73,6 +74,22 @@ U_DAY = {"din", "divas", "dinon", "days", "day"}
 U_WEEK = {"hafte", "hafta", "saptah", "week", "weeks", "athvade", "aathvade"}
 U_MONTH = {"mahine", "mahina", "month", "months", "mahinia", "mahinyat"}
 
+# --- "Ramesh ka 50 kam kar do": take money OFF the balance (a payment), never add it
+REDUCE = {"kam", "kum", "ghatao", "ghata", "ghatado", "ghatana", "minus", "reduce", "less", "kami", "kamikar", "kami",
+          "vaja", "vajakar"}
+REDUCE_CUT = {"kat", "kaat", "kato", "katao", "kaatdo", "katdo"}       # "50 kaat do" (with an amount, not an undo)
+INCREASE = {"badhao", "badha", "badhado", "badhana", "jod", "jodo", "plus", "vadhva", "vadhav"}
+# --- "Mohan ne poora hisaab clear kar diya": the amount is his whole (or half) balance
+SETTLE_FULL = {"poora", "pura", "pure", "puri", "poore", "poori", "sara", "saara", "sare", "saare", "full", "whole",
+               "entire", "sampurn", "sampurna", "purn", "sagla", "sagle", "sagli", "sab", "sabhi", "pura"}
+SETTLE_HALF = {"aadha", "adha", "adhe", "aadhe", "adhi", "aadhi", "half", "ardha", "ardhe"}
+# --- "Kal Ramesh ne 100 diye the": the entry happened yesterday, not today
+T_YESTERDAY = {"yesterday", "kal", "kl", "kalcha", "kalchya", "kalchi", "kalla"}
+T_DAYBEFORE = {"parason", "parso", "parsu", "parson", "parsoon", "parava"}
+PAST = {"tha", "the", "thi", "tho", "hota", "hoti", "hote", "lia", "liia", "dia", "diia", "die", "kie", "kia", "kiye",
+        "liye", "diye", "gave", "took", "paid", "bought", "returned", "dile", "dila", "dili", "ghetle", "ghetla",
+        "ghetli", "kele", "keli", "kela", "bhare", "chukaia", "chukae", "chukai", "lautaia", "lautae", "vapas"}
+
 STOP = {
     "aj", "abhi", "kal", "sam", "subah", "subh", "rat", "se", "mein", "me", "mai", "par", "pe",
     "aur", "or", "and", "hai", "he", "ha", "tha", "the", "thi", "ho", "hua", "hue", "gaia", "gaya", "gia",
@@ -82,7 +99,7 @@ STOP = {
     "kg", "litre", "liter", "ltr", "gram", "dabba", "bori", "bag", "pis", "piece", "pieces", "aahe",
     "ahe", "ahet", "kele", "keli", "kela", "zale", "jhale", "ata", "atta" , "tak", "liie", "liye", "lie",
     "worth", "of", "credit", "plis", "please", "bhaiia", "entri", "entry", "naam", "nam", "name",
-    "customer", "grahak", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna",
+    "customer", "grahak", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
 }
 ITEM_HINTS = {"dud", "doodh", "dudh", "ata", "atta", "chaval", "caval", "dal", "tel", "oil", "sabun", "chini", "sugar", "chai", "biskut", "biscuit", "masala", "anda", "ande", "bread", "maida", "rice", "namak", "ghi", "ghee", "surf", "saman", "maal", "mal", "sigret", "gutka", "paneer", "dahi", "makhan", "batter", "butter", "kirana", "rashan", "rasan", "gas", "kerosin"}
 
@@ -97,11 +114,13 @@ FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
 (CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
  QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
  FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
- REMIND_CORE, REMIND_EXTRA, COLLECT) = map(_N, (
+ REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
+ T_YESTERDAY, T_DAYBEFORE, PAST) = map(_N, (
     CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
     QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
     FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
-    REMIND_CORE, REMIND_EXTRA, COLLECT))
+    REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
+    T_YESTERDAY, T_DAYBEFORE, PAST))
 _WILL = {norm("will"), norm("shall")}
 _WILL_VERBS = {norm(w) for w in ("bring", "give", "settle")}
 PROMISE_WORDS = FUTURE_VERBS | T_TOMORROW | T_AFTER | T_TODAY | U_DAY | U_WEEK | U_MONTH
@@ -110,7 +129,7 @@ CURRENCY_STEMS = _N({"rupaian", "rupaia", "rupae"})
 
 @dataclass
 class Parsed:
-    intent: str = "unknown"          # entry | balance | today | top | total | undo | remind | brief | yes | no | unknown
+    intent: str = "unknown"          # entry | balance | today | top | total | dues | undo | remind | brief | yes | no | unknown
     name: Optional[str] = None
     amount: Optional[float] = None
     type: Optional[str] = None       # credit | payment
@@ -120,6 +139,9 @@ class Parsed:
     confidence: float = 0.0
     transcript: str = ""
     source: str = "rules"
+    settle: Optional[str] = None         # "full" | "half": amount = the customer's balance (or half of it)
+    days_ago: Optional[int] = None       # "kal ... diye the" -> 1; the entry is dated in the past
+    signals: list = field(default_factory=list)   # why the parser decided what it did (shown in the app)
 
     def dict(self):
         return asdict(self)
@@ -244,6 +266,8 @@ def _parse_amount(toks, skip=frozenset()):
                 else:
                     cur = (cur or 1) * m
         value = total + cur
+        if all(toks[k][1] == "half" for k in range(a, b)):
+            continue                              # "paid half" is a share of the balance, not 50 paise
         nxt = toks[b][1] if b < len(toks) else ""
         prv = toks[a - 1][1] if a > 0 else ""
         if value <= 0:
@@ -277,7 +301,8 @@ def _extract_name(toks, used):
     norms = [n for _, n in toks]
     skip = (STOP | CURRENCY | PAYMENT_STRONG | GIVE_VERBS | CREDIT_KW | QUESTION | DUE_WORDS
             | TODAY | WHO | TOP | TOTAL | UNDO | LAST | ITEM_HINTS | MARKERS_SUBJ | MARKERS_OBJ | MARKERS_POSS
-            | PROMISE_WORDS | REMIND_CORE | REMIND_EXTRA | COLLECT)
+            | PROMISE_WORDS | REMIND_CORE | REMIND_EXTRA | COLLECT | REDUCE | REDUCE_CUT | INCREASE
+            | SETTLE_FULL | SETTLE_HALF | T_YESTERDAY | T_DAYBEFORE)
 
     def name_like(k):
         o, n = toks[k]
@@ -358,7 +383,8 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     name = _clean_name(name)
 
     # --- commands and questions
-    if s & UNDO and (s & LAST or len(norms) <= 5 or "entri" in s or "entry" in s):
+    cut_amount = amount is not None and bool(s & REDUCE_CUT) and not (s & LAST)   # "Ramesh ke 50 kaat do"
+    if s & UNDO and not cut_amount and (s & LAST or len(norms) <= 5 or "entri" in s or "entry" in s):
         p.intent, p.confidence = "undo", 0.9
         return p
     is_question = bool(s & QUESTION) or "?" in s
@@ -372,6 +398,10 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
         return p
     if (s & TODAY) and (s & WHO) and amount is None:
         p.intent, p.confidence = "today", 0.85
+        return p
+    # "kaun kaun ka paisa baaki hai" / "kis kis ka udhaar hai": everyone who owes
+    if amount is None and not name and (s & WHO) and (s & DUE_WORDS) and not (s & TOP):
+        p.intent, p.confidence = "dues", 0.85
         return p
     if (s & TOP) and amount is None and (s & DUE_WORDS or s & WHO or s & QUESTION):
         p.intent, p.confidence = "top", 0.85
@@ -399,19 +429,43 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     credit_hits = s & CREDIT_KW or any(w in joined for w in ("lelia", "legaia", "lekegaia", "udhar"))
     pay_hits = s & PAYMENT_STRONG
     give_hits = s & GIVE_VERBS
-    t, defaulted = None, False
-    if pay_hits and not (s & {"udhar", "udhari", "udar", "udhaar"}):
-        t = "payment"
+    t, defaulted, why = None, False, None
+    reduce_hits = (s & REDUCE) or (cut_amount and s & REDUCE_CUT)
+    if reduce_hits and amount is not None and not (s & {"udhar", "udhari", "udar", "udhaar"}):
+        t, why = "payment", "type_reduce"          # "Ramesh ka 50 kam kar do": balance goes down
+    elif pay_hits and not (s & {"udhar", "udhari", "udar", "udhaar"}):
+        t, why = "payment", "type_paid_word"
+    elif s & INCREASE and amount is not None:
+        t, why = "credit", "type_increase"
     elif marker in MARKERS_OBJ and (give_hits or credit_hits):
-        t = "credit"                     # "Pappu ko doodh diya" -> we gave on credit
+        t, why = "credit", "type_gave_to"           # "Pappu ko doodh diya" -> we gave on credit
     elif credit_hits:
-        t = "credit"
+        t, why = "credit", "type_credit_word"
     elif give_hits and marker in MARKERS_SUBJ:
-        t = "payment"                    # "Sunita ne 500 diye" -> she paid
+        t, why = "payment", "type_subject_gave"     # "Sunita ne 500 diye" -> she paid
     elif context.get("type"):
-        t = context["type"]
+        t, why = context["type"], "type_context"
     else:
-        t, defaulted = "credit", True
+        t, defaulted, why = "credit", True, "type_default"
+    p.signals.append(why)
+
+    # "poora hisaab clear" / "aadha chuka diya": a share of the balance, worked out from the ledger
+    if amount is None and t == "payment" and not context.get("awaiting"):
+        if s & SETTLE_HALF:
+            p.settle = "half"
+        elif s & SETTLE_FULL:
+            p.settle = "full"
+        if p.settle:
+            p.signals.append("settle_" + p.settle)
+
+    # "kal Ramesh ne 100 diye the": yesterday's entry (a promise is about the future, so not then)
+    if promise_days is None:
+        if s & T_DAYBEFORE and (s & PAST):
+            p.days_ago = 2
+        elif ("iesterdai" in s) or (s & T_YESTERDAY and s & PAST):
+            p.days_ago = 1
+        if p.days_ago:
+            p.signals.append("dated_past")
 
     # merge with context from a follow-up question ("Kitne rupaye?")
     if context.get("awaiting") in ("amount", "name"):
@@ -435,6 +489,8 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
         if not defaulted:
             conf += 0.1
         p.confidence = round(min(conf, 1.0), 2)
+        if amount is not None and any(toks[k][1] in UNITS or toks[k][1] in MULT for k in used):
+            p.signals.append("amount_words")
     return p
 
 

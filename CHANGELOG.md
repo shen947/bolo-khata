@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0 (2026-12-12)
+
+Found by saying things nobody scripted. Every fix below has a test.
+
+- **"Ramesh ka 50 kam kar do" now takes 50 off.** It used to be saved as 50 more credit, at high confidence, and auto-saved. "ghatao", "minus", "reduce" and "50 kaat do" work the same way; "badhao" / "jodo" add. With an LLM key set, the rules still decide the direction for these words.
+- **"Ramesh ke 50 kaat do" no longer cancels the last entry.** "kaat" with an amount reduces the balance; "pichli entry kaat do" still undoes.
+- **"Kaun kaun ka paisa baaki hai"**: a new question that lists everyone who owes, highest first, with the total.
+- **Settle-ups from the ledger**: "Mohan ne poora hisaab clear kar diya" (or "sab chuka diya", "paid in full") fills in Mohan's whole balance; "aadha chuka diya" / "paid half" fills in half. Because the app worked the amount out, the card waits for a yes or a tap and never auto-saves. Unknown names and two-Mohan cases still ask the amount.
+- **Past dates**: "Kal Ramesh ne 100 diye the" and "paid 300 yesterday" are dated yesterday; "parso … liya tha" two days ago. "kal dega" is still a promise. Entries can be dated up to 7 days back (`days_ago`).
+- **"How it understood you"** under every confirm card: what was heard, which reading was picked, rules or AI, the intent and confidence, the amount (and whether it came from number words or the ledger), why it is credit or payment, the customer match, and whether it will auto-save. Opening it pauses the auto-save. `/api/interpret` returns these steps as `trace`.
+- 193 backend tests (was 161); 39 browser flows (was 31). Service worker cache bumped so phones pick up the new app.
+
 ## 2.1.2 (2026-12-08)
 
 - **The shop's language is remembered on the server**, not only in the browser. A refresh, a new phone, or a browser that clears its storage (private tabs, in-app browsers) opens in the shop's language.

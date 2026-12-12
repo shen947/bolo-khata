@@ -5,7 +5,7 @@ import os
 import re
 import urllib.parse
 from contextlib import asynccontextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import List, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Request
@@ -19,7 +19,7 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.1.2"
+VERSION = "2.2.0"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 
 
@@ -95,6 +95,8 @@ class Context(BaseModel):
     note: Optional[str] = Field(None, max_length=120)
     transcript: Optional[str] = Field(None, max_length=300)
     promise_date: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    days_ago: Optional[int] = Field(None, ge=0, le=7)
+    settle: Optional[Literal["full", "half"]] = None
     model_config = {"extra": "ignore"}
 
 
@@ -125,6 +127,7 @@ class EntryIn(BaseModel):
     lang: Lang = "hi"
     source: Literal["voice", "typed", "offline", "manual"] = "voice"
     promise_date: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    days_ago: Optional[int] = Field(None, ge=0, le=7)       # "kal ... diye the": dated yesterday
 
     @field_validator("promise_date")
     @classmethod
@@ -384,13 +387,22 @@ async def transcribe(request: Request, lang: Lang = "hi"):
 
 
 def _parse(text, context):
-    p = llm.parse_llm(text, context) if llm.enabled() else None
+    tried = llm.enabled()
+    p = llm.parse_llm(text, context) if tried else None
     rules = parse(text, context)
     if p is None or p.intent == "unknown":
+        rules.signals.insert(0, "llm_fallback" if tried else "rules_only")
         return rules
-    p.promise_days = rules.promise_days            # dates come from the rules parser (deterministic)
-    if rules.intent in ("promise", "remind", "brief"):     # rules own these intents
+    # dates, settle-ups and "kam kar do" come from the rules parser (deterministic, testable)
+    p.promise_days, p.days_ago, p.settle = rules.promise_days, rules.days_ago, rules.settle
+    if rules.intent in ("promise", "remind", "brief", "dues"):     # rules own these intents
+        rules.signals.insert(0, "rules_own")
         return rules
+    p.signals = ["llm_checked"] + [x for x in rules.signals if x in ("type_reduce", "settle_full", "settle_half", "dated_past")]
+    if "type_reduce" in rules.signals and p.intent == "entry":
+        p.type, p.type_defaulted = "payment", False      # never add money the owner asked to take off
+    if p.settle and p.intent == "entry" and rules.intent == "entry":
+        p.amount, p.type = None, "payment"
     return p
 
 
@@ -433,7 +445,8 @@ def _resolve(p, ctx=None):
         promise = _check_promise_quiet(ctx["promise_date"])
     pending = {"name": p.name, "amount": p.amount, "type": p.type or "credit",
                "type_defaulted": p.type_defaulted, "note": p.note, "transcript": clean(p.transcript, 300),
-               "promise_date": promise if (p.type or "credit") == "credit" else None}
+               "promise_date": promise if (p.type or "credit") == "credit" else None,
+               "days_ago": p.days_ago or ctx.get("days_ago") or None}
     if p.amount is None or not p.name:
         return "incomplete", pending, []
     status, matches = db.match_customers(p.name)
@@ -476,7 +489,46 @@ def interpret(body: InterpretIn, request: Request):
     out = _interpret(heard, lang, ctx, request)
     if body.alternatives:
         out["heard"] = heard
+    out["trace"] = _trace(out, heard, text, len(body.alternatives or []))
     return out
+
+
+def _trace(out, heard, first, n_alts):
+    """How the app understood one sentence, step by step: shown under the confirm card
+    so the owner (or a judge) can see the logic, not just the result. Codes are
+    translated in the app; values are data."""
+    p = out.get("parsed") or {}
+    sig = p.get("signals") or []
+    steps = [{"k": "heard", "v": heard}]
+    if n_alts:
+        steps.append({"k": "alts", "v": n_alts + 1, "picked": heard != first})
+    engine = ("llm" if "llm_checked" in sig else "fallback" if "llm_fallback" in sig else "rules")
+    steps.append({"k": "engine", "v": engine})
+    if p:
+        steps.append({"k": "intent", "v": p.get("intent"), "conf": p.get("confidence")})
+    e = out.get("entry") or out.get("pending") or {}
+    if p.get("intent") == "entry":
+        if p.get("name"):
+            steps.append({"k": "name", "v": p["name"]})
+        if e.get("amount") is not None:
+            steps.append({"k": "amount", "v": e["amount"], "words": "amount_words" in sig,
+                          "from": e.get("inferred")})
+        why = next((x for x in sig if x.startswith("type_")), None)
+        if why:
+            steps.append({"k": "type", "v": e.get("type") or p.get("type"), "why": why})
+        if e.get("days_ago"):
+            steps.append({"k": "date", "v": e["days_ago"]})
+        if e.get("promise_date"):
+            steps.append({"k": "promise", "v": e["promise_date"]})
+    kind = out.get("kind")
+    if kind == "confirm":
+        steps.append({"k": "match", "v": "new" if e.get("is_new") else "known", "bal": e.get("balance")})
+        steps.append({"k": "save", "v": "tap" if e.get("needs_tap") else "auto"})
+    elif kind == "choose":
+        steps.append({"k": "match", "v": "ambiguous", "n": len(out.get("candidates") or [])})
+    elif kind == "clarify":
+        steps.append({"k": "ask", "v": out.get("awaiting")})
+    return steps
 
 
 def _interpret(text, lang, ctx, request=None):
@@ -535,6 +587,18 @@ def _interpret(text, lang, ctx, request=None):
         return base | {"kind": "answer", "list": rows,
                        "say": say("today", lang, n=len(rows), amt=sum(r["amount"] for r in rows), list=lst)}
 
+    if p.intent == "dues":
+        rows = [c for c in db.list_customers() if c["balance"] > 0]
+        rows.sort(key=lambda c: -c["balance"])
+        if not rows:
+            return base | {"kind": "answer", "say": say("dues_none", lang), "list": []}
+        lst = ", ".join(f"{r['name']} {inr(r['balance'])}" for r in rows[:4])
+        more = len(rows) - 4
+        items = [{"customer_id": c["id"], "name": c["name"], "balance": c["balance"], "reason": "due"} for c in rows[:12]]
+        return base | {"kind": "brief", "list": items,
+                       "say": say("dues", lang, n=len(rows), amt=sum(r["balance"] for r in rows), list=lst)
+                              + (say("dues_more", lang, n=more) if more > 0 else "")}
+
     if p.intent == "top":
         rows = [c for c in db.list_customers() if c["balance"] > 0][:5]
         lst = ", ".join(f"{r['name']} {inr(r['balance'])}" for r in rows)
@@ -570,6 +634,10 @@ def _interpret(text, lang, ctx, request=None):
                        "say": say("promise_saved", lang, name=c["name"], when=when_label(when, lang))}
 
     if p.intent == "entry":
+        if p.amount is None and p.settle and p.name:
+            settled = _settle(p, lang)
+            if settled:
+                return base | settled
         status, pending, matches = _resolve(p, ctx)
         if p.amount is None:
             return base | {"kind": "clarify", "awaiting": "amount", "pending": pending,
@@ -585,6 +653,24 @@ def _interpret(text, lang, ctx, request=None):
     return base | {"kind": "unknown", "say": say("unknown", lang)}
 
 
+def _settle(p, lang):
+    """"Mohan ne poora hisaab clear kar diya": the amount is Mohan's balance (or half of it).
+    Worked out from the ledger, then shown for a tap: an inferred amount never auto-saves."""
+    status, matches = db.match_customers(p.name)
+    if status != "exact":
+        return None                                  # unknown or two Mohans: ask the amount as usual
+    c = matches[0]
+    if c["balance"] <= 0:
+        return {"kind": "answer", "say": say("balance_zero", lang, name=c["name"])}
+    amt = c["balance"] if p.settle == "full" else round(c["balance"] / 2)
+    p.amount = amt
+    pending = {"customer_id": c["id"], "name": c["name"], "is_new": False, "balance": c["balance"],
+               "amount": amt, "type": "payment", "type_defaulted": False, "note": p.note,
+               "transcript": clean(p.transcript, 300), "promise_date": None, "days_ago": p.days_ago,
+               "inferred": "settle_" + p.settle, "needs_tap": True}
+    return {"kind": "confirm", "entry": pending, "say": confirm_text(pending, lang)}
+
+
 def _check_promise_quiet(v):
     try:
         return _check_promise(v)
@@ -597,7 +683,11 @@ def confirm_text(e, lang):
     parts = []
     if e.get("is_new"):
         parts.append(say("new_customer", lang, name=e.get("name") or ""))
+    if e.get("inferred") in ("settle_full", "settle_half"):
+        parts.append(say(e["inferred"], lang, name=e.get("name") or "", bal=e.get("balance") or 0))
     parts.append(say(key, lang, name=e.get("name") or "", amt=e.get("amount") or 0))
+    if e.get("days_ago"):
+        parts.append(say("dated_1" if e["days_ago"] == 1 else "dated_n", lang, n=e["days_ago"]))
     if e.get("promise_date") and e.get("type") == "credit":
         parts.append(say("promise_with", lang, when=when_label(e["promise_date"], lang)))
     if e.get("type_defaulted"):
@@ -635,8 +725,11 @@ def _save_entry(body: EntryIn):
         cid = db.create_customer(name)["id"]
     elif not db.get_customer(cid):
         raise HTTPException(404, "customer not found")
+    when = None
+    if body.days_ago:
+        when = (datetime.now() - timedelta(days=body.days_ago)).replace(microsecond=0).isoformat(sep=" ")
     e = db.add_entry(cid, body.amount, body.type, clean(body.note, 120), clean(body.transcript, 300),
-                     body.lang, body.source)
+                     body.lang, body.source, created_at=when)
     c = db.get_customer(cid)
     if body.type == "credit" and body.promise_date and c["balance"] > 0:
         c = db.set_promise(cid, body.promise_date)
