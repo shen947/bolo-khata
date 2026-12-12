@@ -75,8 +75,10 @@ U_WEEK = {"hafte", "hafta", "saptah", "week", "weeks", "athvade", "aathvade"}
 U_MONTH = {"mahine", "mahina", "month", "months", "mahinia", "mahinyat"}
 
 # --- "Ramesh ka 50 kam kar do": take money OFF the balance (a payment), never add it
-REDUCE = {"kam", "kum", "ghatao", "ghata", "ghatado", "ghatana", "minus", "reduce", "less", "kami", "kamikar", "kami",
-          "vaja", "vajakar"}
+REDUCE = {"ghatao", "ghata", "ghatado", "ghatana", "minus", "reduce", "less", "vaja", "vajakar"}
+# "kam" is also "kaam" (work) once normalised, so it counts only as "kam kar do" / "kam karo" / "kami karo"
+REDUCE_WEAK = {"kam", "kum", "kami"}
+REDUCE_VERB = {"kar", "karo", "kardo", "karde", "kardena", "do", "de", "dena", "karna", "kijie", "kariye", "kara"}
 REDUCE_CUT = {"kat", "kaat", "kato", "katao", "kaatdo", "katdo"}       # "50 kaat do" (with an amount, not an undo)
 INCREASE = {"badhao", "badha", "badhado", "badhana", "jod", "jodo", "plus", "vadhva", "vadhav"}
 # --- "Mohan ne poora hisaab clear kar diya": the amount is his whole (or half) balance
@@ -115,12 +117,12 @@ FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
  QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
  FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
  REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
- T_YESTERDAY, T_DAYBEFORE, PAST) = map(_N, (
+ T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB) = map(_N, (
     CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
     QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
     FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
     REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
-    T_YESTERDAY, T_DAYBEFORE, PAST))
+    T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB))
 _WILL = {norm("will"), norm("shall")}
 _WILL_VERBS = {norm(w) for w in ("bring", "give", "settle")}
 PROMISE_WORDS = FUTURE_VERBS | T_TOMORROW | T_AFTER | T_TODAY | U_DAY | U_WEEK | U_MONTH
@@ -383,7 +385,9 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     name = _clean_name(name)
 
     # --- commands and questions
-    cut_amount = amount is not None and bool(s & REDUCE_CUT) and not (s & LAST)   # "Ramesh ke 50 kaat do"
+    # "Ramesh ke 50 kaat do" reduces; "250 wali entry kaat do" / "pichli kaat do" still cancel an entry
+    cut_amount = (amount is not None and bool(s & REDUCE_CUT) and not (s & LAST)
+                  and not ({"entri", "entry"} & s))
     if s & UNDO and not cut_amount and (s & LAST or len(norms) <= 5 or "entri" in s or "entry" in s):
         p.intent, p.confidence = "undo", 0.9
         return p
@@ -430,7 +434,9 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     pay_hits = s & PAYMENT_STRONG
     give_hits = s & GIVE_VERBS
     t, defaulted, why = None, False, None
-    reduce_hits = (s & REDUCE) or (cut_amount and s & REDUCE_CUT)
+    weak = any(n in REDUCE_WEAK and k + 1 < len(norms) and norms[k + 1] in REDUCE_VERB
+               for k, n in enumerate(norms))
+    reduce_hits = (s & REDUCE) or weak or (cut_amount and s & REDUCE_CUT)
     if reduce_hits and amount is not None and not (s & {"udhar", "udhari", "udar", "udhaar"}):
         t, why = "payment", "type_reduce"          # "Ramesh ka 50 kam kar do": balance goes down
     elif pay_hits and not (s & {"udhar", "udhari", "udar", "udhaar"}):
@@ -462,7 +468,7 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     if promise_days is None:
         if s & T_DAYBEFORE and (s & PAST):
             p.days_ago = 2
-        elif ("iesterdai" in s) or (s & T_YESTERDAY and s & PAST):
+        elif s & T_YESTERDAY and s & PAST:
             p.days_ago = 1
         if p.days_ago:
             p.signals.append("dated_past")

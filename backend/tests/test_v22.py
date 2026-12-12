@@ -174,3 +174,31 @@ def test_trace_on_alternatives_and_questions(client):
     assert any(s["k"] == "alts" and s["v"] == 2 for s in r["trace"])
     q = client.post("/api/interpret", json={"text": "kaun kaun ka paisa baaki hai", "lang": "hi"}).json()
     assert any(s["k"] == "intent" and s["v"] == "dues" for s in q["trace"])
+
+
+# ---------------------------------------------------------------- found in review (before merge)
+@pytest.mark.parametrize("text,typ", [
+    ("Ramesh ne kaam ke liye 200 liye", "credit"),     # "kaam" (work) is not "kam" (less)
+    ("Sunita ne kam se kam 300 diye", "payment"),
+    ("Ramesh ka 50 kam karo", "payment"),
+])
+def test_kam_needs_a_verb(text, typ):
+    assert parse(text).type == typ
+
+
+def test_entry_word_kaat_still_undoes():
+    assert parse("Ramesh ki 250 wali entry kaat do").intent == "undo"
+
+
+def test_half_of_an_odd_or_tiny_balance(client):
+    from app import db
+    c = db.create_customer("Odd Bal")
+    db.add_entry(c["id"], 831, "credit")
+    r = client.post("/api/interpret", json={"text": "Odd Bal ne aadha chuka diya", "lang": "en"}).json()
+    assert r["entry"]["amount"] == 416                  # half-up, whole rupees, matches what is shown
+    t = db.create_customer("Tiny Bal")
+    db.add_entry(t["id"], 1, "credit")
+    r = client.post("/api/interpret", json={"text": "Tiny Bal ne aadha chuka diya", "lang": "en"}).json()
+    assert r["entry"]["amount"] == 0.5                  # never 0, which could not be saved
+    saved = client.post("/api/entries", json={"customer_id": t["id"], "amount": 0.5, "type": "payment"})
+    assert saved.status_code == 200

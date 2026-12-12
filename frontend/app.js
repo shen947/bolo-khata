@@ -709,6 +709,7 @@
       if (S.pendingEntry !== token || !text) return;
       const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm" } } });
       if (S.pendingEntry !== token) return;
+      if (r.kind === "confirm" || r.kind === "clarify") S.lastTrace = r.trace || null;   // a correction brings its own reasoning
       if (r.kind === "yes") onYes();
       else if (r.kind === "no") rejectEntry(r.say);
       else if (r.kind === "confirm" || r.kind === "clarify") { clearTimer(); S.pendingEntry = null; closeSheet(); route(r); }   // corrected themselves

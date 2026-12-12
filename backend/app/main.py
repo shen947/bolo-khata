@@ -662,7 +662,11 @@ def _settle(p, lang):
     c = matches[0]
     if c["balance"] <= 0:
         return {"kind": "answer", "say": say("balance_zero", lang, name=c["name"])}
-    amt = c["balance"] if p.settle == "full" else round(c["balance"] / 2)
+    bal = c["balance"]
+    if p.settle == "full":
+        amt = bal
+    else:                                            # half, rounded half-up to whole rupees (never to 0)
+        amt = int(bal / 2 + 0.5) if bal >= 2 else round(bal / 2, 2)
     p.amount = amt
     pending = {"customer_id": c["id"], "name": c["name"], "is_new": False, "balance": c["balance"],
                "amount": amt, "type": "payment", "type_defaulted": False, "note": p.note,

@@ -443,7 +443,7 @@ body.is-locked .tabs, body.is-locked .side-nav, body.is-locked .speak-cta { visi
 .trace { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .trace summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; }
 .trace summary::-webkit-details-marker { display: none; }
-.trace summary::after { content: "▾"; margin-left: auto; color: var(--text-3); transition: transform .15s var(--ease); }
+.trace summary::after { content: "▾" / ""; margin-left: auto; color: var(--text-3); transition: transform .15s var(--ease); }
 .trace[open] summary::after { transform: rotate(180deg); }
 .trace ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
 .trace li { display: grid; grid-template-columns: minmax(84px, 30%) 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: var(--t-sm); counter-increment: step; }
