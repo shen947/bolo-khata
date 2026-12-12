@@ -395,7 +395,7 @@ def _parse(text, context):
         return rules
     # dates, settle-ups and "kam kar do" come from the rules parser (deterministic, testable)
     p.promise_days, p.days_ago, p.settle = rules.promise_days, rules.days_ago, rules.settle
-    if rules.intent in ("promise", "remind", "brief", "dues"):     # rules own these intents
+    if rules.intent in ("promise", "remind", "brief", "dues", "open"):     # rules own these intents
         rules.signals.insert(0, "rules_own")
         return rules
     p.signals = ["llm_checked"] + [x for x in rules.signals if x in ("type_reduce", "settle_full", "settle_half", "dated_past")]
@@ -586,6 +586,23 @@ def _interpret(text, lang, ctx, request=None):
         lst = ", ".join(f"{r['name']} {inr(r['amount'])}" for r in rows[:6])
         return base | {"kind": "answer", "list": rows,
                        "say": say("today", lang, n=len(rows), amt=sum(r["amount"] for r in rows), list=lst)}
+
+    if p.intent == "open":
+        if p.target == "customer" and p.name:
+            status, matches = db.match_customers(p.name)
+            if status == "new":
+                return base | {"kind": "answer", "say": say("not_found", lang, name=p.name)}
+            if status == "ambiguous":
+                return base | {"kind": "choose", "for": "balance", "candidates": matches,
+                               "say": say("which", lang, name=p.name)}
+            c = matches[0]
+            key = "balance" if c["balance"] > 0 else "balance_zero"
+            return base | {"kind": "open", "route": f"#/c/{c['id']}", "customer": c,
+                           "say": say(key, lang, name=c["name"], bal=c["balance"])}
+        routes = {"collect": "#/collect", "customers": "#/customers", "reports": "#/reports",
+                  "settings": "#/settings", "home": "#/"}
+        if p.target in routes:
+            return base | {"kind": "open", "route": routes[p.target], "say": say("open_" + p.target, lang)}
 
     if p.intent == "dues":
         rows = [c for c in db.list_customers() if c["balance"] > 0]

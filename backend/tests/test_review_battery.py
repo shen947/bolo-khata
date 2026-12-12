@@ -124,3 +124,21 @@ def test_counter_sentence(text, intent, name, amount, typ):
 
 def test_two_entries_in_one_breath():
     assert len(split_multi("Ramesh ne 250 liya aur Sunita ne 100 diye")) == 2
+
+
+# ---------------------------------------------------------------- voice navigation (rubric: voice-first flow)
+@pytest.mark.parametrize("text,target", [
+    ("vasooli dikhao", "collect"), ("वसूली खोलो", "collect"), ("report kholo", "reports"),
+    ("रिपोर्ट दिखाओ", "reports"), ("grahak dikhao", "customers"), ("open settings", "settings"),
+    ("home pe jao", "home"), ("Ramesh ka khata kholo", "customer"), ("Sunita ka page kholo", "customer"),
+])
+def test_open_by_voice(text, target):
+    p = parse(text)
+    assert p.intent == "open" and p.target == target and p.amount is None, (text, p)
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("Ramesh ka hisaab batao", "balance"), ("Ramesh ke khate me 300 add karo", E), ("Ramesh ne 250 liya", E),
+])
+def test_navigation_leaves_entries_alone(text, intent):
+    assert parse(text).intent == intent

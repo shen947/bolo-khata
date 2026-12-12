@@ -192,6 +192,11 @@ async def main():
         check("focus stays in the card", all(inside), inside)
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
 
+        # 17d voice navigation
+        await pg.goto(B + "/#/"); await pg.wait_for_timeout(500)
+        await pg.fill("#typeInput", "vasooli dikhao"); await pg.click("#typeForm button"); await pg.wait_for_timeout(1200)
+        check("'vasooli dikhao' opens Collect", (await pg.evaluate("location.hash")) == "#/collect")
+
         # 18 language switch
         await pg.goto(B + "/#/settings"); await pg.wait_for_timeout(500)
         await pg.click(".topbar .langs [data-lang=mr]"); await pg.wait_for_timeout(500)

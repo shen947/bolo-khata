@@ -93,6 +93,17 @@ CLEAR_WORDS = {"lautaie", "lautai", "bharale", "bharala", "bharali", "chuka", "c
 RECV_ONE = {"aia", "aie", "ai", "mila", "mile", "mili", "got", "received", "recived", "receive", "milgaia", "agaia"}
 RECV_PAIR_FIRST = {"a", "mil"}
 RECV_PAIR_SECOND = {"gaia", "gaie", "gai", "gae", "gia"}
+# "vasooli dikhao" / "report kholo" / "Ramesh ka khata kholo": move around the app by voice
+NAV_VERBS = {"dikhao", "dikha", "dikhaie", "dikhaiye", "kholo", "khol", "kholie", "open", "sov", "jao", "chalo", "dakhva",
+             "dakhava", "ughda", "ughada", "go"}
+NAV_TARGETS = {
+    "collect": {"vasuli", "vasul", "colect", "colection", "tagada"},
+    "customers": {"grahak", "customers", "customer", "grahakon", "grahakan", "sare"},
+    "reports": {"report", "reports", "riport", "riports", "chart"},
+    "settings": {"seting", "setings", "setting", "settings"},
+    "home": {"home", "hom", "ghar"},
+}
+NAV_CUSTOMER = {"khata", "khate", "page", "pej", "ledger", "account", "acunt", "hisab", "hisaab"}
 TO_ME = {"me", "us", "mujhe", "muje", "hame", "hume", "hamko", "mujhko"}        # "Sunita gave me 500"
 OUT_OF = {"mein", "mai", "me", "mese", "out"}                                    # "500 mein se 300 diye"
 # --- "Kal Ramesh ne 100 diye the": the entry happened yesterday, not today
@@ -141,7 +152,7 @@ CURRENCY_STEMS = _N({"rupaian", "rupaia", "rupae"})
 
 @dataclass
 class Parsed:
-    intent: str = "unknown"          # entry | balance | today | top | total | dues | undo | remind | brief | yes | no | unknown
+    intent: str = "unknown"          # entry | balance | today | top | total | dues | open | undo | remind | brief | yes | no | unknown
     name: Optional[str] = None
     amount: Optional[float] = None
     type: Optional[str] = None       # credit | payment
@@ -151,6 +162,7 @@ class Parsed:
     confidence: float = 0.0
     transcript: str = ""
     source: str = "rules"
+    target: Optional[str] = None         # intent "open": collect | customers | reports | settings | home | customer
     settle: Optional[str] = None         # "full" | "half": amount = the customer's balance (or half of it)
     days_ago: Optional[int] = None       # "kal ... diye the" -> 1; the entry is dated in the past
     signals: list = field(default_factory=list)   # why the parser decided what it did (shown in the app)
@@ -326,7 +338,7 @@ def _extract_name(toks, used):
     skip = (STOP | CURRENCY | PAYMENT_STRONG | GIVE_VERBS | CREDIT_KW | QUESTION | DUE_WORDS
             | TODAY | WHO | TOP | TOTAL | UNDO | LAST | ITEM_HINTS | MARKERS_SUBJ | MARKERS_OBJ | MARKERS_POSS
             | PROMISE_WORDS | REMIND_CORE | REMIND_EXTRA | COLLECT | REDUCE | REDUCE_CUT | INCREASE
-            | SETTLE_FULL | SETTLE_HALF | T_YESTERDAY | T_DAYBEFORE)
+            | SETTLE_FULL | SETTLE_HALF | T_YESTERDAY | T_DAYBEFORE | NAV_VERBS | set().union(*NAV_TARGETS.values()))
 
     def name_like(k):
         o, n = toks[k]
@@ -413,6 +425,15 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     if s & UNDO and not cut_amount and (s & LAST or len(norms) <= 5 or "entri" in s or "entry" in s):
         p.intent, p.confidence = "undo", 0.9
         return p
+    # "vasooli dikhao" / "report kholo" / "Ramesh ka khata kholo": open a screen (never an entry)
+    if amount is None and s & NAV_VERBS and not (s & (PAYMENT_STRONG | CREDIT_KW - {"khata", "khate"})):
+        if name and (s & NAV_CUSTOMER or len(norms) <= 4):
+            p.intent, p.name, p.target, p.confidence = "open", name, "customer", 0.85
+            return p
+        for target, words in NAV_TARGETS.items():
+            if s & words:
+                p.intent, p.target, p.confidence = "open", target, 0.9
+                return p
     is_question = bool(s & QUESTION) or "?" in s
     # "aaj kisse paise lene hain" / "kisko yaad dilana hai": who should I collect from?
     if amount is None and (s & (COLLECT | REMIND_CORE)) and (s & WHO or (s & TODAY and s & COLLECT)):

@@ -286,6 +286,7 @@
     tr_save_auto: { hi: "5 सेकंड में अपने-आप, जब तक आप “नहीं” न कहें", mr: "5 सेकंदात आपोआप, जोपर्यंत तुम्ही “नाही” म्हणत नाही", en: "Automatic in 5 s unless you say no" },
     tr_save_tap: { hi: "आपके “हाँ” का इंतज़ार", mr: "तुमच्या “हो” ची वाट", en: "Waits for your yes" },
     tr_i_entry: { hi: "एंट्री", mr: "नोंद", en: "a ledger entry" },
+    tr_i_open: { hi: "स्क्रीन खोलनी है", mr: "स्क्रीन उघडायची आहे", en: "open a screen" },
     tr_i_dues: { hi: "सबका बाकी पूछा", mr: "सर्वांचे बाकी विचारले", en: "who owes money" },
     tr_why_type_reduce: { hi: "“कम/घटाओ/काट” = बाकी घटाना", mr: "“कमी/वजा” = बाकी कमी करणे", en: "“kam / ghatao / kaat” means take it off the balance" },
     tr_why_type_paid_word: { hi: "जमा वाला शब्द (जमा, चुकाया, UPI…)", mr: "जमा शब्द (जमा, भरले, UPI…)", en: "a payment word (jama, chukaya, paid, UPI…)" },
@@ -582,6 +583,7 @@
       case "choose": S.ctx = null; return openChoose(res);
       case "remind": S.ctx = null; showReply(res.say, remindHTML(res)); wireReminderButtons($("#reply")); return speak(res.say);
       case "brief": S.ctx = null; showReply(res.say, briefHTML(res.list)); return speak(res.say);
+      case "open": S.ctx = null; showReply(""); location.hash = res.route; toast(res.say); return speak(res.say);   // "vasooli dikhao"
       case "promise": case "undone": S.ctx = null; showReply(res.say); refreshAll(); return speak(res.say);
       case "answer": S.ctx = null; showReply(res.say); return speak(res.say);
       default: S.ctx = null; showReply(res.say || t("didnt_hear")); return speak(res.say);

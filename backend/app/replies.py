@@ -76,6 +76,11 @@ T = {
         "mr": "{name} यांचे {bal} रुपये बाकी आहेत.",
         "en": "{name} owes {bal} rupees.",
     },
+    "open_collect": {"hi": "वसूली की लिस्ट।", "mr": "वसुलीची यादी.", "en": "Here's who to collect from."},
+    "open_customers": {"hi": "सभी ग्राहक।", "mr": "सर्व ग्राहक.", "en": "All customers."},
+    "open_reports": {"hi": "रिपोर्ट।", "mr": "अहवाल.", "en": "Reports."},
+    "open_settings": {"hi": "सेटिंग।", "mr": "सेटिंग.", "en": "Settings."},
+    "open_home": {"hi": "होम।", "mr": "होम.", "en": "Home."},
     "dues": {
         "hi": "{n} लोगों का कुल {amt} रुपये बाकी है: {list}।",
         "mr": "{n} जणांचे एकूण {amt} रुपये बाकी आहेत: {list}.",

@@ -202,3 +202,13 @@ def test_half_of_an_odd_or_tiny_balance(client):
     assert r["entry"]["amount"] == 0.5                  # never 0, which could not be saved
     saved = client.post("/api/entries", json={"customer_id": t["id"], "amount": 0.5, "type": "payment"})
     assert saved.status_code == 200
+
+
+def test_open_screens_and_customer_by_voice(client):
+    r = client.post("/api/interpret", json={"text": "vasooli dikhao", "lang": "hi"}).json()
+    assert r["kind"] == "open" and r["route"] == "#/collect" and r["say"]
+    c = _ramesh(client)
+    r = client.post("/api/interpret", json={"text": f"{c['name']} ka khata kholo", "lang": "en"}).json()
+    assert r["kind"] == "open" and r["route"] == f"#/c/{c['id']}" and "owes" in r["say"]
+    r = client.post("/api/interpret", json={"text": "report kholo", "lang": "en"}).json()
+    assert r["kind"] == "open" and r["route"] == "#/reports"
