@@ -155,7 +155,7 @@
     reminded_today: { hi: "आज {n} को याद दिलाया", mr: "आज {n} जणांना आठवण केली", en: "Reminded {n} today" },
     send_wa: { hi: "WhatsApp", mr: "WhatsApp", en: "WhatsApp" },
     call: { hi: "कॉल", mr: "कॉल", en: "Call" },
-    collect_empty: { hi: "किसी का कुछ बाकी नहीं। बढ़िया!", mr: "कोणाचे काही बाकी नाही. छान!", en: "Nobody owes anything. Nice." },
+    collect_empty: { hi: "किसी का कुछ बाकी नहीं।", mr: "कोणाचे काही बाकी नाही.", en: "Nobody owes anything. Nice." },
     upi_nudge: { hi: "अपना UPI ID डालिए: याद-संदेश के लिंक पर ग्राहक सीधे भुगतान कर पाएँगे।", mr: "तुमचा UPI ID टाका: आठवणीच्या लिंकवरून ग्राहक थेट पैसे भरू शकतील.", en: "Add your UPI ID so customers can pay straight from the reminder link." },
     set_upi_now: { hi: "UPI ID डालें", mr: "UPI ID टाका", en: "Add UPI ID" },
     // reports
@@ -230,7 +230,7 @@
       en: "These are settings. Add your shop name and UPI ID here so customers can pay you directly. You can turn on large text and set a PIN." },
     // onboarding
     ob_lang: { hi: "अपनी भाषा चुनिए", mr: "तुमची भाषा निवडा", en: "Choose your language" },
-    ob_hello: { hi: "नमस्ते! बोलो खाता में आपका स्वागत है। अब उधार लिखने की ज़रूरत नहीं, बस बोलिए।", mr: "नमस्कार! बोलो खाता मध्ये तुमचे स्वागत आहे. आता उधार लिहायची गरज नाही, फक्त बोला.", en: "Welcome to Bolo Khata. No more writing down udhaar. Just say it." },
+    ob_hello: { hi: "नमस्ते, बोलो खाता में आपका स्वागत है। अब उधार लिखने की ज़रूरत नहीं, बस बोलिए।", mr: "नमस्कार, बोलो खाता मध्ये तुमचे स्वागत आहे. आता उधार लिहायची गरज नाही, फक्त बोला.", en: "Welcome to Bolo Khata. No more writing down udhaar. Just say it." },
     ob_title: { hi: "उधार बोलिए, लिखिए मत", mr: "उधार बोला, लिहू नका", en: "Say the udhaar. Don't write it." },
     ob_s1: { hi: "माइक दबाइए", mr: "माइक दाबा", en: "Tap the mic" },
     ob_s1b: { hi: "ब्राउज़र पूछे तो “अनुमति दें”", mr: "ब्राउझरने विचारल्यास “परवानगी द्या”", en: "Allow the microphone when asked" },

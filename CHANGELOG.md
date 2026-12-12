@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.1 polish (2026-12-12, evening)
+Unslop audit (unslop by @heydamir, CC BY 4.0) on every screen. The app was mostly clean: no hue gradients, no uppercase tracked labels, no emoji in the interface, and the only looping motion is the mic ripple while it really listens. Fixed the few signs it found:
+- The mic buttons' red glow shadow is now a soft neutral shadow (the pale ring around the mic stays).
+- Amounts, KPI figures and the logo use weight 600 instead of 700; size carries the hierarchy.
+- Negative letter spacing only on the page title, not on small headings.
+- The "saved" tick appears without an overshoot bounce.
+- No exclamation marks: "किसी का कुछ बाकी नहीं।" and "नमस्ते, बोलो खाता में…".
+- One icon size off the 4px grid (26 → 24px).
+- Astryx design-spec check (Meta's design system docs, used as a rubric only; the app keeps its own stack): inputs are 16px and their borders reach 3.3–3.6:1; status is never colour alone (badges say उधार/जमा/वादा टूटा, amounts carry + or −). Fixed: cards and KPI tiles use one edge (border, no shadow); ledger badges 11px → 12px.
+- Service worker cache v14. Kept on purpose: 🙏 in the WhatsApp reminder text, which the customer reads.
+
 ## 2.2.1 (2026-12-12)
 
 A full review of the app before the finale: 100 new counter sentences (60 used to find bugs, 40 written afterwards), 4,000 random sentences against the API, an accessibility scan of every screen, and an injection test.
