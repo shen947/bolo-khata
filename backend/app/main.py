@@ -19,7 +19,7 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 
 

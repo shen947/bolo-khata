@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.1 (2026-12-12)
+
+A full review of the app before the finale: 100 new counter sentences (60 used to find bugs, 40 written afterwards), 4,000 random sentences against the API, an accessibility scan of every screen, and an injection test.
+
+- **Money received is a payment**: "Ramesh ka 300 aa gaya", "Ramesh se 300 mil gaye", "Gita ka 80 aaya", "गीता का 80 आया" and "got 65 from Gita" were saved as credit.
+- "Sunita gave me 500" is a payment (was credit). "Gita ne 80 lautaye" and Marathi "भरले" are payments.
+- **Amounts**: "1.5 hazaar" is 1,500 (was 6,000); "2k" / "2.5k"; "sava sau" is 125; "500 mein se 300 diye" is 300 (was 500).
+- **"Yaad dila do" / "kam kar do"**: "do" is "give", not the number 2 (a reminder was being saved as a ₹2 credit).
+- "Saara udhaar chuka diya", "pura udhaar clear", "Pappu cleared his dues" are full settle-ups (wait for a tap).
+- "Ramesh kal tak de dega" is a promise. "Sunita's balance", "Pappu's account" find the right name.
+- Small phones (320px): the logo link and the New entry button now have names for screen readers.
+- 298 backend tests (100 new in `test_review_battery.py`); no crashes in 4,000 fuzzed sentences; no HTML injection on any screen or the statement page; no known vulnerable dependencies.
+
 ## 2.2.0 (2026-12-12)
 
 Found by saying things nobody scripted. Every fix below has a test.

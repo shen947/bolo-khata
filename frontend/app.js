@@ -942,7 +942,7 @@
   async function viewHome() {
     const welcome = "";
     $("#view").innerHTML = `${pageHead(t("today"), esc(fmtDate(new Date(), { weekday: "long", day: "numeric", month: "long" })),
-        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_home")}
+        `<button class="btn outline" id="newEntry" type="button" aria-label="${esc(t("new_entry"))}">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_home")}
       <section class="kpis" id="kpis">${[0, 1, 2, 3].map(() => `<div class="kpi skeleton"></div>`).join("")}</section>
       <div class="home-grid">
         <section class="card speak">
@@ -1024,10 +1024,10 @@
   // ================================================================ customers
   async function viewCustomers() {
     $("#view").innerHTML = `${pageHead(t("customers"), `<span id="custSub">&nbsp;</span>`,
-        `<button class="btn outline" id="newEntry" type="button">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_customers")}
+        `<button class="btn outline" id="newEntry" type="button" aria-label="${esc(t("new_entry"))}">${ICON.plus}<span>${t("new_entry")}</span></button>`, "help_customers")}
       <div class="toolbar">
         <label class="search">${ICON.search}<input id="search" type="search" maxlength="60" placeholder="${t("search")}" aria-label="${t("search")}"></label>
-        <div class="chips" role="radiogroup">${["all", "due", "overdue", "clear"].map((f) => `<button class="chip" type="button" role="radio" data-f="${f}">${t("f_" + f)}</button>`).join("")}</div>
+        <div class="chips" role="radiogroup">${["all", "due", "overdue", "clear"].map((f) => `<button class="chip" type="button" role="radio" data-f="${f}" aria-checked="${f === S.custFilter}">${t("f_" + f)}</button>`).join("")}</div>
         <select id="sort" aria-label="${t("sort_label")}">${["due", "old", "recent", "name"].map((k) => `<option value="${k}">${t("sort_" + k)}</option>`).join("")}</select>
       </div>
       <section class="card flush"><ul class="rows cust-rows" id="clist"><li><div class="skeleton-rows"></div></li></ul></section>`;

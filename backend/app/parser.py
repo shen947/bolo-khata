@@ -32,13 +32,14 @@ UNITS = {
     "twenti": 20, "twenty": 20, "thirti": 30, "forti": 40, "fifti": 50, "sixti": 60,
     "seventi": 70, "eighti": 80, "nineti": 90, "half": 0.5,
 }
-MULT = {"sau": 100, "sav": 100, "hundred": 100, "hajar": 1000,
+MULT = {"sau": 100, "sav": 100, "hundred": 100, "hajar": 1000, "k": 1000,
         "hajaar": 1000, "thousand": 1000, "lak": 100000, "lakh": 100000, "lac": 100000}
 FRACT_PREFIX = {"sade": 0.5, "sadhe": 0.5, "sarhe": 0.5, "sava": 0.25, "pone": -0.25, "paune": -0.25}
 
 # ---------------------------------------------------------------- keywords (normalised)
 CURRENCY = {"paise", "paisa", "pese", "rs", "rupe", "rupae", "rupie", "rupia", "rupai", "rupees", "rupes", "rupee", "ru", "rupaia", "rupaie", "rupaye", "inr", "rupei", "rupa", "rupaian", "rupaiache", "rupaiachi"}
-PAYMENT_STRONG = {"jama", "jma", "chukaia", "chukae", "chukai", "chukaie", "vapas", "vapis", "lautae", "lautaia", "lotae", "lotaia", "paid", "pai", "pay", "paiment", "payment", "received", "recived", "receive", "return", "returned", "bhare", "bharle", "bharla", "bharli", "upi", "gpai", "gpay", "fonpe", "phonepe", "paytm", "clear", "cleared", "jmakie", "jamakie"}
+PAYMENT_STRONG = {"jama", "jma", "chukaia", "chukae", "chukai", "chukaie", "vapas", "vapis", "lautae", "lautaia", "lotae", "lotaia", "paid", "pai", "pay", "paiment", "payment", "received", "recived", "receive", "return", "returned", "bhare", "bharle", "bharla", "bharli", "settled", "setled", "upi", "chuka", "chukaya", "chukta", "lautaie", "lautai", "lautaye", "lautaya",
+                  "bharale", "bharala", "bharali", "bharalia", "gpai", "gpay", "fonpe", "phonepe", "paytm", "clear", "cleared", "jmakie", "jamakie"}
 GIVE_VERBS = {"die", "dia", "de", "diia", "dile", "dila", "dili", "deke", "dedie", "gave", "given"}
 CREDIT_KW = {"udhar", "udhari", "udar", "udari", "udhaar", "lia", "le", "lie", "liia", "legaia", "lekar", "leke", "saman", "saaman", "maal", "mal", "credit", "took", "taken", "bought", "ghetle", "ghetla", "ghetli", "ghetale", "nele", "nela", "neli", "khata", "khate", "purchase"}
 MARKERS_SUBJ = {"ne", "ni", "nin"}          # Ramesh ne ... (subject)
@@ -85,6 +86,15 @@ INCREASE = {"badhao", "badha", "badhado", "badhana", "jod", "jodo", "plus", "vad
 SETTLE_FULL = {"poora", "pura", "pure", "puri", "poore", "poori", "sara", "saara", "sare", "saare", "full", "whole",
                "entire", "sampurn", "sampurna", "purn", "sagla", "sagle", "sagli", "sab", "sabhi", "pura"}
 SETTLE_HALF = {"aadha", "adha", "adhe", "aadhe", "adhi", "aadhi", "half", "ardha", "ardhe"}
+# "udhaar chuka diya" / "udhaar clear": paying the credit back, even though "udhaar" is said
+CLEAR_WORDS = {"lautaie", "lautai", "bharale", "bharala", "bharali", "chuka", "chukaia", "chukae", "chukai", "chukaya", "chukta", "clear", "cleared", "vapas", "vapis",
+               "lautae", "lautaia", "lotae", "lotaia", "return", "returned", "bhare", "bharle", "bharla", "bharli"}
+# "Ramesh ka 300 aa gaya" / "Ramesh se 300 mil gaye": the shop received money
+RECV_ONE = {"aia", "aie", "ai", "mila", "mile", "mili", "got", "received", "recived", "receive", "milgaia", "agaia"}
+RECV_PAIR_FIRST = {"a", "mil"}
+RECV_PAIR_SECOND = {"gaia", "gaie", "gai", "gae", "gia"}
+TO_ME = {"me", "us", "mujhe", "muje", "hame", "hume", "hamko", "mujhko"}        # "Sunita gave me 500"
+OUT_OF = {"mein", "mai", "me", "mese", "out"}                                    # "500 mein se 300 diye"
 # --- "Kal Ramesh ne 100 diye the": the entry happened yesterday, not today
 T_YESTERDAY = {"yesterday", "kal", "kl", "kalcha", "kalchya", "kalchi", "kalla"}
 T_DAYBEFORE = {"parason", "parso", "parsu", "parson", "parsoon", "parava"}
@@ -101,7 +111,7 @@ STOP = {
     "kg", "litre", "liter", "ltr", "gram", "dabba", "bori", "bag", "pis", "piece", "pieces", "aahe",
     "ahe", "ahet", "kele", "keli", "kela", "zale", "jhale", "ata", "atta" , "tak", "liie", "liye", "lie",
     "worth", "of", "credit", "plis", "please", "bhaiia", "entri", "entry", "naam", "nam", "name",
-    "customer", "grahak", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
+    "customer", "grahak", "account", "acunt", "his", "her", "dues", "put", "got", "received", "recived", "on", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
 }
 ITEM_HINTS = {"dud", "doodh", "dudh", "ata", "atta", "chaval", "caval", "dal", "tel", "oil", "sabun", "chini", "sugar", "chai", "biskut", "biscuit", "masala", "anda", "ande", "bread", "maida", "rice", "namak", "ghi", "ghee", "surf", "saman", "maal", "mal", "sigret", "gutka", "paneer", "dahi", "makhan", "batter", "butter", "kirana", "rashan", "rasan", "gas", "kerosin"}
 
@@ -117,12 +127,12 @@ FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
  QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
  FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
  REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
- T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB) = map(_N, (
+ T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB, CLEAR_WORDS) = map(_N, (
     CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
     QUESTION, DUE_WORDS, TODAY, WHO, TOP, TOTAL, UNDO, LAST, YES, NO, STOP, ITEM_HINTS,
     FUTURE_VERBS, T_TOMORROW, T_AFTER, T_TODAY, U_DAY, U_WEEK, U_MONTH,
     REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
-    T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB))
+    T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB, CLEAR_WORDS))
 _WILL = {norm("will"), norm("shall")}
 _WILL_VERBS = {norm(w) for w in ("bring", "give", "settle")}
 PROMISE_WORDS = FUTURE_VERBS | T_TOMORROW | T_AFTER | T_TODAY | U_DAY | U_WEEK | U_MONTH
@@ -169,10 +179,12 @@ def _split_suffix(tok: str):
 
 def _tokenise(text: str):
     text = (text or "").replace("₹", " rs ").replace(",", "")
+    text = re.sub(r"(\w)['’]s\b", r"\1", text)                  # "Sunita's balance" -> "Sunita balance"
     # split "250rs" / "rs250"
     text = re.sub(r"(\d)([^\d\s.])", r"\1 \2", text)
     text = re.sub(r"([^\d\s.])(\d)", r"\1 \2", text)
-    raw = [t for t in re.split(r"[\s\.!।,;:]+|(?<=\S)\?|\?(?=\S)", text) if t]
+    # a dot splits words but not "1.5" (so "1.5 hazaar" is 1,500, not 1 + 5 thousand)
+    raw = [t for t in re.split(r"[\s!।,;:]+|(?<!\d)\.|\.(?!\d)|(?<=\S)\?|\?(?=\S)", text) if t]
     toks = []
     for r in raw:
         if r == "?":
@@ -182,7 +194,7 @@ def _tokenise(text: str):
         if not clean:
             continue
         for part in _split_suffix(clean):
-            n = norm(part)
+            n = part if re.fullmatch(r"\d+\.\d+", part) else norm(part)
             if n.endswith("ase") and n[:-3] in UNITS and re.search(r"[\u0900-\u097F]", part):
                 toks.append((part, n[:-3]))      # "तीनशे" -> three hundred
                 toks.append(("शे", "sau"))
@@ -230,6 +242,9 @@ def _promise(toks):
     if days is None or days > 365:
         return None, set()
     used |= fut
+    for i in fut:                                         # "de dega" / "lauta dunga": the helper verb is part of the promise
+        if i > 0 and norms[i - 1] in GIVE_VERBS | {"le", "lauta", "chuka"}:
+            used.add(i - 1)
     for i in fut:                                         # "will pay" / "will return": swallow the verb too
         if norms[i] in _WILL and i + 1 < len(norms) and norms[i + 1] in (PAYMENT_STRONG | GIVE_VERBS | _WILL_VERBS):
             used.add(i + 1)
@@ -258,20 +273,24 @@ def _parse_amount(toks, skip=frozenset()):
             if re.fullmatch(r"\d+(\.\d+)?", n):
                 cur += float(n) + frac; frac = 0; only_mult = False
             elif n in FRACT_PREFIX:
-                frac = FRACT_PREFIX[n]
+                frac = FRACT_PREFIX[n]; only_mult = False
             elif n in UNITS:
                 cur += UNITS[n] + frac; frac = 0; only_mult = False
             elif n in MULT:
                 m = MULT[n]
+                base = (cur or 1) + frac if frac and not cur else (cur or 1)    # "sava sau" = 1.25 x 100
+                frac = 0
                 if m >= 1000:
-                    total += (cur or 1) * m; cur = 0
+                    total += base * m; cur = 0
                 else:
-                    cur = (cur or 1) * m
+                    cur = base * m
         value = total + cur
         if all(toks[k][1] == "half" for k in range(a, b)):
             continue                              # "paid half" is a share of the balance, not 50 paise
         nxt = toks[b][1] if b < len(toks) else ""
         prv = toks[a - 1][1] if a > 0 else ""
+        if b - a == 1 and toks[a][1] in ("do", "don") and not (nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS):
+            continue                              # "yaad dila do" / "kam kar do": "do" is "give", not 2
         if value <= 0:
             continue
         if only_mult and not (nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS):
@@ -283,6 +302,9 @@ def _parse_amount(toks, skip=frozenset()):
             score += 5  # "250 ka saman"
         if nxt in {"paket", "packet", "kilo", "kg", "litre", "liter", "ltr", "dabba", "bori", "pis", "piece", "pieces"}:
             score -= 8  # "3 packet" is a quantity, not money
+        nxt2 = toks[b + 1][1] if b + 1 < len(toks) else ""
+        if (nxt in OUT_OF and nxt2 in {"se", "of"}) or nxt == "mese":
+            score -= 30  # "500 mein se 300 diye": the money is the 300
         if score > best_score:
             best, best_score, used = value, score, set(range(a, b))
     if best is not None:
@@ -439,8 +461,13 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     reduce_hits = (s & REDUCE) or weak or (cut_amount and s & REDUCE_CUT)
     if reduce_hits and amount is not None and not (s & {"udhar", "udhari", "udar", "udhaar"}):
         t, why = "payment", "type_reduce"          # "Ramesh ka 50 kam kar do": balance goes down
-    elif pay_hits and not (s & {"udhar", "udhari", "udar", "udhaar"}):
+    elif pay_hits and (not (s & {"udhar", "udhari", "udar", "udhaar"}) or s & CLEAR_WORDS):
         t, why = "payment", "type_paid_word"
+    elif any(n in GIVE_VERBS and k + 1 < len(norms) and norms[k + 1] in TO_ME for k, n in enumerate(norms)):
+        t, why = "payment", "type_subject_gave"     # "Sunita gave me 500"
+    elif marker not in MARKERS_OBJ and (s & RECV_ONE or any(
+            n in RECV_PAIR_FIRST and k + 1 < len(norms) and norms[k + 1] in RECV_PAIR_SECOND for k, n in enumerate(norms))):
+        t, why = "payment", "type_received"         # "Ramesh ka 300 aa gaya": money came in
     elif s & INCREASE and amount is not None:
         t, why = "credit", "type_increase"
     elif marker in MARKERS_OBJ and (give_hits or credit_hits):
@@ -459,8 +486,8 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     if amount is None and t == "payment" and not context.get("awaiting"):
         if s & SETTLE_HALF:
             p.settle = "half"
-        elif s & SETTLE_FULL:
-            p.settle = "full"
+        elif s & SETTLE_FULL or s & {"clear", "cleared", "chukta", "setled", "setle", "settled"}:
+            p.settle = "full"                    # "Pappu cleared his dues" / "hisaab chukta"
         if p.settle:
             p.signals.append("settle_" + p.settle)
 
