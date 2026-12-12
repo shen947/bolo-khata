@@ -97,9 +97,9 @@ T = {
         "en": "{name}'s full balance is {bal} rupees.",
     },
     "settle_half": {
-        "hi": "{name} का बाकी {bal} रुपये, आधा।",
-        "mr": "{name} यांचे बाकी {bal} रुपये, अर्धे.",
-        "en": "{name} owes {bal} rupees; half of it.",
+        "hi": "{name} का बाकी {bal} रुपये है, उसका आधा।",
+        "mr": "{name} यांचे बाकी {bal} रुपये आहे, त्याचे अर्धे.",
+        "en": "Half of the {bal} rupees {name} owes.",
     },
     "dated_1": {
         "hi": "कल की तारीख में।",

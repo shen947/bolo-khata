@@ -11,7 +11,9 @@ A full review of the app before the finale: 100 new counter sentences (60 used t
 - "Saara udhaar chuka diya", "pura udhaar clear", "Pappu cleared his dues" are full settle-ups (wait for a tap).
 - "Ramesh kal tak de dega" is a promise. "Sunita's balance", "Pappu's account" find the right name.
 - Small phones (320px): the logo link and the New entry button now have names for screen readers.
-- 298 backend tests (100 new in `test_review_battery.py`); no crashes in 4,000 fuzzed sentences; no HTML injection on any screen or the statement page; no known vulnerable dependencies.
+- **Accessibility review**: a key press or touch on the confirm card stops the 5-second auto-save (WCAG 2.2.1, nobody is rushed); keyboard focus stays inside the open card; icon buttons, WhatsApp and cancel buttons are 44px, the language switch 40px, the "Fix name" toggle 44px tall.
+- **Wording review**: "parser" is gone from the Hindi and Marathi panel ("ऐप के अपने नियम"); "उधार या जमा" replaces "किस तरफ़"; the half-payment line reads naturally aloud.
+- 298 backend tests (100 new in `test_review_battery.py`); 41 browser flows; no crashes in 4,000 fuzzed sentences; no HTML injection on any screen or the statement page; no known vulnerable dependencies.
 
 ## 2.2.0 (2026-12-12)
 

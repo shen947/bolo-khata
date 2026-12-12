@@ -180,6 +180,18 @@ async def main():
         check("who owes lists everyone", await pg.locator("#reply .rows li").count() == min(len(owing), 12))
         await pg.screenshot(path="/tmp/dues.png", full_page=False)
 
+        # 17c a11y: a key press pauses auto-save; Tab stays inside the card
+        await pg.goto(B + "/#/"); await pg.wait_for_timeout(500)
+        await pg.fill("#typeInput", "Pappu ne 30 ka saman liya"); await pg.click("#typeForm button")
+        await pg.wait_for_selector("#yesBtn"); await pg.wait_for_timeout(500)
+        await pg.keyboard.press("Tab"); await pg.wait_for_timeout(5800)
+        check("a key press pauses auto-save", await pg.is_visible("#yesBtn"))
+        inside = []
+        for _ in range(6):
+            await pg.keyboard.press("Tab"); inside.append(await pg.evaluate("!!document.activeElement.closest('#sheetCard')"))
+        check("focus stays in the card", all(inside), inside)
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+
         # 18 language switch
         await pg.goto(B + "/#/settings"); await pg.wait_for_timeout(500)
         await pg.click(".topbar .langs [data-lang=mr]"); await pg.wait_for_timeout(500)

@@ -257,7 +257,7 @@
     saved_check: { hi: "सेव हो गया", mr: "सेव्ह झाले", en: "Saved" },
     error: { hi: "कुछ गड़बड़ हुई। फिर कोशिश करें।", mr: "काहीतरी चुकले. पुन्हा प्रयत्न करा.", en: "Something went wrong. Try again." },
     // v2.2: inferred amounts, past dates, and "how it understood you"
-    say_haan_tap: { hi: "रकम हिसाब से निकाली है, इसलिए अपने-आप सेव नहीं होगी। “हाँ” बोलिए या बटन दबाइए।", mr: "रक्कम हिशोबावरून काढली आहे, त्यामुळे आपोआप सेव्ह होणार नाही. “हो” बोला किंवा बटण दाबा.", en: "The amount was worked out from the ledger, so it won't save by itself. Say “yes” or tap Save." },
+    say_haan_tap: { hi: "रकम खाते के बाकी से निकाली है, इसलिए अपने-आप सेव नहीं होगी। “हाँ” बोलिए या बटन दबाइए।", mr: "रक्कम खात्यातील बाकीवरून काढली आहे, त्यामुळे आपोआप सेव्ह होणार नाही. “हो” बोला किंवा बटण दाबा.", en: "The amount was worked out from the ledger, so it won't save by itself. Say “yes” or tap Save." },
     s_dated_1: { hi: "कल की तारीख में", mr: "कालच्या तारखेला", en: "Dated yesterday" },
     s_dated_n: { hi: "{n} दिन पहले की तारीख में", mr: "{n} दिवसांपूर्वीच्या तारखेला", en: "Dated {n} days ago" },
     s_settle_full: { hi: "पूरा बाकी ({bal}) चुकाया", mr: "पूर्ण बाकी ({bal}) भरले", en: "Full balance ({bal}) paid" },
@@ -268,16 +268,16 @@
     tr_alts: { hi: "{n} रीडिंग में से सबसे साफ़ चुनी", mr: "{n} वाचनांपैकी सर्वात स्पष्ट निवडले", en: "Picked the clearest of {n} readings" },
     tr_alts_same: { hi: "{n} रीडिंग देखीं, पहली ही सही थी", mr: "{n} वाचने पाहिली, पहिलेच बरोबर", en: "Checked {n} readings; the first was best" },
     tr_engine: { hi: "किसने पढ़ा", mr: "कोणी वाचले", en: "Read by" },
-    tr_engine_rules: { hi: "नियम-पार्सर (बिना AI के चलता है)", mr: "नियम-पार्सर (AI शिवाय चालतो)", en: "Rules parser (works with no AI key)" },
+    tr_engine_rules: { hi: "ऐप के अपने नियम (बिना AI)", mr: "ॲपचे स्वतःचे नियम (AI शिवाय)", en: "Rules parser (works with no AI key)" },
     tr_engine_llm: { hi: "AI ने पढ़ा, नियमों ने जाँचा", mr: "AI ने वाचले, नियमांनी तपासले", en: "AI read it; rules checked dates, amounts and direction" },
-    tr_engine_fallback: { hi: "AI नहीं मिला, नियम-पार्सर ने संभाला", mr: "AI मिळाले नाही, नियम-पार्सरने सांभाळले", en: "AI didn't answer; rules parser took over" },
+    tr_engine_fallback: { hi: "AI नहीं मिला, ऐप के नियमों ने संभाला", mr: "AI मिळाले नाही, ॲपच्या नियमांनी सांभाळले", en: "AI didn't answer; rules parser took over" },
     tr_intent: { hi: "मतलब", mr: "अर्थ", en: "Understood as" },
     tr_sure: { hi: "{c}% भरोसा", mr: "{c}% खात्री", en: "{c}% sure" },
     tr_name: { hi: "नाम", mr: "नाव", en: "Name" },
     tr_amount: { hi: "रकम", mr: "रक्कम", en: "Amount" },
     tr_words: { hi: "शब्दों से गिना", mr: "शब्दांवरून मोजले", en: "from number words" },
     tr_from_ledger: { hi: "खाते के बाकी से निकाली", mr: "खात्यातील बाकीवरून काढली", en: "worked out from the ledger balance" },
-    tr_type: { hi: "किस तरफ़", mr: "कोणत्या बाजूला", en: "Direction" },
+    tr_type: { hi: "उधार या जमा", mr: "उधार की जमा", en: "Credit or payment" },
     tr_date: { hi: "तारीख", mr: "तारीख", en: "Date" },
     tr_match: { hi: "ग्राहक", mr: "ग्राहक", en: "Customer" },
     tr_match_known: { hi: "पुराना ग्राहक, बाकी {bal}", mr: "जुने ग्राहक, बाकी {bal}", en: "Existing customer, owes {bal}" },
@@ -609,6 +609,16 @@
   function dismissSheet() { S.pendingEntry = null; clearTimer(); stopListening(); closeSheet(); }
   $("#sheet").addEventListener("click", (ev) => { if (ev.target.id === "sheet") dismissSheet(); });
   addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#sheet").hidden) dismissSheet(); });
+  // keep keyboard focus inside the open card (a dialog), wrapping at either end
+  addEventListener("keydown", (ev) => {
+    if (ev.key !== "Tab" || $("#sheet").hidden) return;
+    const f = $$('#sheetCard button, #sheetCard a[href], #sheetCard input, #sheetCard summary, #sheetCard [tabindex]:not([tabindex="-1"])')
+      .filter((e) => e.offsetParent !== null && !e.disabled);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], inside = $("#sheetCard").contains(document.activeElement);
+    if (ev.shiftKey && (document.activeElement === first || !inside)) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && (document.activeElement === last || !inside)) { ev.preventDefault(); first.focus(); }
+  });
 
   function slipHTML(e) {
     return `<div class="slip ${e.type}">
@@ -689,7 +699,20 @@
     $("#yesBtn").focus();
     await speak(sayText);
     if (S.pendingEntry !== entry) return;
-    if (!entry.needs_tap) startCountdown(entry, () => saveEntry());
+    if (!entry.needs_tap) {
+      startCountdown(entry, () => saveEntry());
+      // WCAG 2.2.1: any key or touch on the card (other than Save / No) stops the clock, so nobody is rushed
+      const pause = (ev) => {
+        const onAction = ev.target.closest("#yesBtn, #noBtn");
+        if (onAction && (ev.type === "pointerdown" || ev.key === "Enter" || ev.key === " ")) return;   // that is the answer
+        if (S.pendingEntry !== entry || !S.timer) return;
+        clearTimer(); entry.needs_tap = true;
+        $(".countdown", card)?.remove();
+        const n = $("#confirmNote", card); if (n) n.textContent = t("how_paused");
+      };
+      card.addEventListener("keydown", pause);
+      card.addEventListener("pointerdown", pause);
+    }
     listenYesNo(entry, () => saveEntry());
   }
   function startCountdown(token, onDone) {
