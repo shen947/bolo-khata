@@ -76,6 +76,41 @@ T = {
         "mr": "{name} यांचे {bal} रुपये बाकी आहेत.",
         "en": "{name} owes {bal} rupees.",
     },
+    "dues": {
+        "hi": "{n} लोगों का कुल {amt} रुपये बाकी है: {list}।",
+        "mr": "{n} जणांचे एकूण {amt} रुपये बाकी आहेत: {list}.",
+        "en": "{n} people owe {amt} rupees in all: {list}.",
+    },
+    "dues_more": {
+        "hi": " और {n} लोग।",
+        "mr": " आणि आणखी {n}.",
+        "en": " And {n} more.",
+    },
+    "dues_none": {
+        "hi": "किसी का कुछ बाकी नहीं है।",
+        "mr": "कोणाचेही काही बाकी नाही.",
+        "en": "Nobody owes anything.",
+    },
+    "settle_full": {
+        "hi": "{name} का पूरा बाकी {bal} रुपये।",
+        "mr": "{name} यांचे पूर्ण बाकी {bal} रुपये.",
+        "en": "{name}'s full balance is {bal} rupees.",
+    },
+    "settle_half": {
+        "hi": "{name} का बाकी {bal} रुपये, आधा।",
+        "mr": "{name} यांचे बाकी {bal} रुपये, अर्धे.",
+        "en": "{name} owes {bal} rupees; half of it.",
+    },
+    "dated_1": {
+        "hi": "कल की तारीख में।",
+        "mr": "कालच्या तारखेला.",
+        "en": "Dated yesterday.",
+    },
+    "dated_n": {
+        "hi": "{n} दिन पहले की तारीख में।",
+        "mr": "{n} दिवसांपूर्वीच्या तारखेला.",
+        "en": "Dated {n} days ago.",
+    },
     "balance_zero": {
         "hi": "{name} का कुछ भी बाकी नहीं है।",
         "mr": "{name} यांचे काहीही बाकी नाही.",

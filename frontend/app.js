@@ -256,6 +256,45 @@
     s_tour: { hi: "शुरुआती परिचय फिर से देखें", mr: "सुरुवातीची ओळख पुन्हा पहा", en: "Show the welcome again" },
     saved_check: { hi: "सेव हो गया", mr: "सेव्ह झाले", en: "Saved" },
     error: { hi: "कुछ गड़बड़ हुई। फिर कोशिश करें।", mr: "काहीतरी चुकले. पुन्हा प्रयत्न करा.", en: "Something went wrong. Try again." },
+    // v2.2: inferred amounts, past dates, and "how it understood you"
+    say_haan_tap: { hi: "रकम हिसाब से निकाली है, इसलिए अपने-आप सेव नहीं होगी। “हाँ” बोलिए या बटन दबाइए।", mr: "रक्कम हिशोबावरून काढली आहे, त्यामुळे आपोआप सेव्ह होणार नाही. “हो” बोला किंवा बटण दाबा.", en: "The amount was worked out from the ledger, so it won't save by itself. Say “yes” or tap Save." },
+    s_dated_1: { hi: "कल की तारीख में", mr: "कालच्या तारखेला", en: "Dated yesterday" },
+    s_dated_n: { hi: "{n} दिन पहले की तारीख में", mr: "{n} दिवसांपूर्वीच्या तारखेला", en: "Dated {n} days ago" },
+    s_settle_full: { hi: "पूरा बाकी ({bal}) चुकाया", mr: "पूर्ण बाकी ({bal}) भरले", en: "Full balance ({bal}) paid" },
+    s_settle_half: { hi: "बाकी {bal} का आधा", mr: "बाकी {bal} पैकी अर्धे", en: "Half of the {bal} balance" },
+    how_title: { hi: "कैसे समझा?", mr: "कसे समजले?", en: "How it understood you" },
+    how_paused: { hi: "रुका हुआ है, पढ़ने के बाद सेव दबाइए", mr: "थांबवले आहे, वाचून झाल्यावर सेव्ह दाबा", en: "Paused while you read; tap Save when ready" },
+    tr_heard: { hi: "सुना", mr: "ऐकले", en: "Heard" },
+    tr_alts: { hi: "{n} रीडिंग में से सबसे साफ़ चुनी", mr: "{n} वाचनांपैकी सर्वात स्पष्ट निवडले", en: "Picked the clearest of {n} readings" },
+    tr_alts_same: { hi: "{n} रीडिंग देखीं, पहली ही सही थी", mr: "{n} वाचने पाहिली, पहिलेच बरोबर", en: "Checked {n} readings; the first was best" },
+    tr_engine: { hi: "किसने पढ़ा", mr: "कोणी वाचले", en: "Read by" },
+    tr_engine_rules: { hi: "नियम-पार्सर (बिना AI के चलता है)", mr: "नियम-पार्सर (AI शिवाय चालतो)", en: "Rules parser (works with no AI key)" },
+    tr_engine_llm: { hi: "AI ने पढ़ा, नियमों ने जाँचा", mr: "AI ने वाचले, नियमांनी तपासले", en: "AI read it; rules checked dates, amounts and direction" },
+    tr_engine_fallback: { hi: "AI नहीं मिला, नियम-पार्सर ने संभाला", mr: "AI मिळाले नाही, नियम-पार्सरने सांभाळले", en: "AI didn't answer; rules parser took over" },
+    tr_intent: { hi: "मतलब", mr: "अर्थ", en: "Understood as" },
+    tr_sure: { hi: "{c}% भरोसा", mr: "{c}% खात्री", en: "{c}% sure" },
+    tr_name: { hi: "नाम", mr: "नाव", en: "Name" },
+    tr_amount: { hi: "रकम", mr: "रक्कम", en: "Amount" },
+    tr_words: { hi: "शब्दों से गिना", mr: "शब्दांवरून मोजले", en: "from number words" },
+    tr_from_ledger: { hi: "खाते के बाकी से निकाली", mr: "खात्यातील बाकीवरून काढली", en: "worked out from the ledger balance" },
+    tr_type: { hi: "किस तरफ़", mr: "कोणत्या बाजूला", en: "Direction" },
+    tr_date: { hi: "तारीख", mr: "तारीख", en: "Date" },
+    tr_match: { hi: "ग्राहक", mr: "ग्राहक", en: "Customer" },
+    tr_match_known: { hi: "पुराना ग्राहक, बाकी {bal}", mr: "जुने ग्राहक, बाकी {bal}", en: "Existing customer, owes {bal}" },
+    tr_match_new: { hi: "नया ग्राहक बनेगा", mr: "नवीन ग्राहक होईल", en: "Will be a new customer" },
+    tr_save: { hi: "सेव", mr: "सेव्ह", en: "Saving" },
+    tr_save_auto: { hi: "5 सेकंड में अपने-आप, जब तक आप “नहीं” न कहें", mr: "5 सेकंदात आपोआप, जोपर्यंत तुम्ही “नाही” म्हणत नाही", en: "Automatic in 5 s unless you say no" },
+    tr_save_tap: { hi: "आपके “हाँ” का इंतज़ार", mr: "तुमच्या “हो” ची वाट", en: "Waits for your yes" },
+    tr_i_entry: { hi: "एंट्री", mr: "नोंद", en: "a ledger entry" },
+    tr_i_dues: { hi: "सबका बाकी पूछा", mr: "सर्वांचे बाकी विचारले", en: "who owes money" },
+    tr_why_type_reduce: { hi: "“कम/घटाओ/काट” = बाकी घटाना", mr: "“कमी/वजा” = बाकी कमी करणे", en: "“kam / ghatao / kaat” means take it off the balance" },
+    tr_why_type_paid_word: { hi: "जमा वाला शब्द (जमा, चुकाया, UPI…)", mr: "जमा शब्द (जमा, भरले, UPI…)", en: "a payment word (jama, chukaya, paid, UPI…)" },
+    tr_why_type_increase: { hi: "“बढ़ाओ/जोड़ो” = बाकी बढ़ाना", mr: "“वाढवा/जोडा” = बाकी वाढवणे", en: "“badhao / jodo” means add to the balance" },
+    tr_why_type_gave_to: { hi: "“…को दिया” = दुकान ने सामान दिया", mr: "“…ला दिले” = दुकानाने माल दिला", en: "“…ko diya”: the shop gave them goods" },
+    tr_why_type_credit_word: { hi: "उधार वाला शब्द (उधार, लिया, सामान…)", mr: "उधार शब्द (उधार, घेतले, माल…)", en: "a credit word (udhaar, liya, saman…)" },
+    tr_why_type_subject_gave: { hi: "“…ने दिए” = ग्राहक ने पैसे दिए", mr: "“…ने दिले” = ग्राहकाने पैसे दिले", en: "“…ne diye”: the customer gave money" },
+    tr_why_type_context: { hi: "पिछले सवाल से", mr: "मागच्या प्रश्नावरून", en: "carried over from the last question" },
+    tr_why_type_default: { hi: "वाक्य में कोई इशारा नहीं, उधार माना", mr: "वाक्यात संकेत नाही, उधार धरले", en: "no clue in the sentence, so assumed credit" },
   };
   const SPEECH_LANG = { hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
   // latn digits everywhere: shopkeepers read 6 not ६ on dates, same as amounts
@@ -517,6 +556,7 @@
     try {
       const alts = (opts.alternatives || []).filter((a) => a && a !== text).slice(0, 2);
       res = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: S.ctx, ...(alts.length ? { alternatives: alts } : {}) } });
+      S.lastTrace = res.trace || null;
       if (res.heard && res.heard !== text) setHeard(res.heard);
     } catch (e) {
       if (e.message === "locked") return;
@@ -576,30 +616,63 @@
         ${e.is_new ? `<span class="pill neutral">${t("new_cust")}</span>` : (e.balance > 0 ? `<span class="s-bal">${t("owes")} ${inr(e.balance)}</span>` : "")}</div>
         <span class="pill ${e.type === "credit" ? "red" : "green"}">${t(e.type)}</span></div>
       <div class="s-amt num">${e.type === "credit" ? "+" : "−"}${inr(e.amount)}</div>
+      ${e.inferred ? `<div class="s-infer">${esc(t(e.inferred === "settle_half" ? "s_settle_half" : "s_settle_full", { bal: inr(e.balance) }))}</div>` : ""}
       ${e.note ? `<div class="s-meta">${esc(e.note)}</div>` : ""}
+      ${e.days_ago ? `<div class="s-promise">${ICON.cal}${esc(t(e.days_ago === 1 ? "s_dated_1" : "s_dated_n", { n: e.days_ago }))}</div>` : ""}
       ${e.promise_date && e.type === "credit" ? `<div class="s-promise">${ICON.cal}${esc(t("promise_line", { when: whenLabel(e.promise_date) }))}</div>` : ""}
       ${e.transcript ? `<div class="s-heard">${t("heard")}: “${esc(e.transcript)}”</div>` : ""}
     </div>`;
   }
 
+  // "How it understood you": the steps behind one sentence, so the logic is visible, not just the result
+  function traceHTML(steps) {
+    if (!steps || !steps.length) return "";
+    const row = (label, value, sub) => `<li><span class="tr-k">${esc(label)}</span><span class="tr-v">${value}${sub ? `<small>${esc(sub)}</small>` : ""}</span></li>`;
+    const rows = steps.map((s) => {
+      switch (s.k) {
+        case "heard": return row(t("tr_heard"), `“${esc(s.v)}”`);
+        case "alts": return row("", esc(t(s.picked ? "tr_alts" : "tr_alts_same", { n: s.v })));
+        case "engine": return row(t("tr_engine"), esc(t("tr_engine_" + s.v)));
+        case "intent": return row(t("tr_intent"), esc(UI["tr_i_" + s.v] ? t("tr_i_" + s.v) : s.v), s.conf != null ? t("tr_sure", { c: Math.round(s.conf * 100) }) : "");
+        case "name": return row(t("tr_name"), esc(s.v));
+        case "amount": return row(t("tr_amount"), `<b class="num">${inr(s.v)}</b>`, s.from ? t("tr_from_ledger") : s.words ? t("tr_words") : "");
+        case "type": return row(t("tr_type"), `<b>${esc(t(s.v))}</b>`, UI["tr_why_" + s.why] ? t("tr_why_" + s.why) : "");
+        case "date": return row(t("tr_date"), esc(t(s.v === 1 ? "s_dated_1" : "s_dated_n", { n: s.v })));
+        case "promise": return row(t("tr_date"), esc(t("promise_line", { when: whenLabel(s.v) })));
+        case "match": return s.v === "ambiguous" ? "" : row(t("tr_match"), esc(s.v === "new" ? t("tr_match_new") : t("tr_match_known", { bal: inr(s.bal || 0) })));
+        case "save": return row(t("tr_save"), esc(t(s.v === "tap" ? "tr_save_tap" : "tr_save_auto")));
+        default: return "";
+      }
+    }).join("");
+    return `<details class="trace" id="trace"><summary>${ICON.info || ""}${t("how_title")}</summary><ol>${rows}</ol></details>`;
+  }
+
   async function openConfirm(entry, sayText) {
     S.pendingEntry = entry;
     const card = openSheet(`${slipHTML(entry)}
-      <div class="countdown" aria-hidden="true"><i id="cd"></i></div>
-      <p class="note">${t("say_haan")}</p>
+      ${entry.needs_tap ? "" : `<div class="countdown" aria-hidden="true"><i id="cd"></i></div>`}
+      <p class="note" id="confirmNote">${t(entry.needs_tap ? "say_haan_tap" : "say_haan")}</p>
       <div class="sheet-actions">
         <button class="btn outline lg" id="noBtn" type="button">${t("cancel")}</button>
         <button class="btn ink lg" id="yesBtn" type="button">${ICON.check}${t("save")}</button>
       </div>
       <button class="link-btn" id="swapBtn" type="button">${entry.type === "credit" ? t("swap_to_payment") : t("swap_to_credit")}</button>
       ${entry.is_new && entry.similar?.length ? `<div class="similar"><div class="label">${t("did_you_mean")}</div>
-        <div class="chips">${entry.similar.slice(0, 3).map((c) => `<button class="chip" type="button" data-sim="${c.id}">${esc(c.name)} <span class="num muted">${inr(c.balance)}</span></button>`).join("")}</div></div>` : ""}`);
+        <div class="chips">${entry.similar.slice(0, 3).map((c) => `<button class="chip" type="button" data-sim="${c.id}">${esc(c.name)} <span class="num muted">${inr(c.balance)}</span></button>`).join("")}</div></div>` : ""}
+      ${traceHTML(S.lastTrace)}`);
+    const tr = $("#trace", card);
+    if (tr) tr.addEventListener("toggle", () => {             // reading the steps pauses the auto-save
+      if (!tr.open || S.pendingEntry !== entry) return;
+      clearTimer(); entry.needs_tap = true;
+      const cd = $(".countdown", card); if (cd) cd.remove();
+      const n = $("#confirmNote", card); if (n) n.textContent = t("how_paused");
+    });
     $("#yesBtn").onclick = () => saveEntry();
     $("#noBtn").onclick = () => rejectEntry();
     $("#swapBtn").onclick = async () => {
       clearTimer(); stopListening();
       entry.type = entry.type === "credit" ? "payment" : "credit";
-      entry.type_defaulted = false;
+      entry.type_defaulted = false; S.lastTrace = null;                // the owner decided; the old reasoning no longer applies
       if (entry.type === "payment") entry.promise_date = null;          // a payment is not a promise
       const r = await api("/api/confirm-text", { method: "POST", body: { entry, lang: S.lang } });
       openConfirm(entry, r.say);
@@ -616,7 +689,7 @@
     $("#yesBtn").focus();
     await speak(sayText);
     if (S.pendingEntry !== entry) return;
-    startCountdown(entry, () => saveEntry());
+    if (!entry.needs_tap) startCountdown(entry, () => saveEntry());
     listenYesNo(entry, () => saveEntry());
   }
   function startCountdown(token, onDone) {
@@ -636,6 +709,7 @@
       if (S.pendingEntry !== token || !text) return;
       const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm" } } });
       if (S.pendingEntry !== token) return;
+      if (r.kind === "confirm" || r.kind === "clarify") S.lastTrace = r.trace || null;   // a correction brings its own reasoning
       if (r.kind === "yes") onYes();
       else if (r.kind === "no") rejectEntry(r.say);
       else if (r.kind === "confirm" || r.kind === "clarify") { clearTimer(); S.pendingEntry = null; closeSheet(); route(r); }   // corrected themselves
@@ -644,7 +718,8 @@
 
   function entryBody(e) {
     return { customer_id: e.customer_id, name: e.name, amount: e.amount, type: e.type, note: e.note, transcript: e.transcript,
-      lang: S.lang, source: S.lastSource || "voice", promise_date: e.type === "credit" ? (e.promise_date || null) : null };
+      lang: S.lang, source: S.lastSource || "voice", promise_date: e.type === "credit" ? (e.promise_date || null) : null,
+      days_ago: e.days_ago || null };
   }
   async function saveEntry() {
     const e = S.pendingEntry; if (!e) return;
