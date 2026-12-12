@@ -8,7 +8,8 @@ Unslop audit (unslop by @heydamir, CC BY 4.0) on every screen. The app was mostl
 - The "saved" tick appears without an overshoot bounce.
 - No exclamation marks: "किसी का कुछ बाकी नहीं।" and "नमस्ते, बोलो खाता में…".
 - One icon size off the 4px grid (26 → 24px).
-- Service worker cache v13. Kept on purpose: 🙏 in the WhatsApp reminder text, which the customer reads.
+- Astryx design-spec check (Meta's design system docs, used as a rubric only; the app keeps its own stack): inputs are 16px and their borders reach 3.3–3.6:1; status is never colour alone (badges say उधार/जमा/वादा टूटा, amounts carry + or −). Fixed: cards and KPI tiles use one edge (border, no shadow); ledger badges 11px → 12px.
+- Service worker cache v14. Kept on purpose: 🙏 in the WhatsApp reminder text, which the customer reads.
 
 ## 2.2.1 (2026-12-12)
 

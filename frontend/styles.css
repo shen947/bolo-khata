@@ -145,7 +145,7 @@ main { max-width: var(--measure); margin: 0 auto; padding: 20px 16px 120px; }
 .crumb .ico { width: 18px; height: 18px; }
 
 /* ---------------------------------------------------------------- cards */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow-sm); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; min-width: 0; }
 .card.flush { padding: 0; overflow: hidden; }
 .card > h2 { margin-bottom: 12px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 28px; }
@@ -156,8 +156,8 @@ main { max-width: var(--measure); margin: 0 auto; padding: 20px 16px 120px; }
 
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow-sm); text-decoration: none; display: grid; align-content: start; gap: 4px; min-width: 0; }
-.kpi.link:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; text-decoration: none; display: grid; align-content: start; gap: 4px; min-width: 0; }
+.kpi.link:hover { border-color: var(--line-strong); }
 .kpi.hero { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .kpi.hero .k-label, .kpi.hero .k-sub { color: var(--on-dark); }
 .k-label { font-size: var(--t-sm); color: var(--text-3); font-weight: 400; }
@@ -260,7 +260,7 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; border: 1px solid transparent; width: fit-content; }
 .pill .ico { width: 14px; height: 14px; }
 .pill.lg { height: 32px; padding: 0 12px; font-size: var(--t-sm); }
-.pill.sm { height: 20px; font-size: 11px; }
+.pill.sm { height: 22px; font-size: 12px; }
 .pill.red { background: var(--credit-bg); color: var(--credit); border-color: var(--credit-line); }
 .pill.green { background: var(--payment-bg); color: var(--payment); border-color: var(--payment-line); }
 .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
