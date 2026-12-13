@@ -132,6 +132,9 @@ def _N(s):
 
 
 UNITS = {norm(k): v for k, v in UNITS.items()}
+EN_ONES = {norm(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
+EN_TENS = {norm(w) for w in ("twenty", "twenti", "thirti", "forti", "fifti", "sixti", "seventi", "eighti", "nineti")}
+_DIGITS = re.compile(r"\d+(\.\d+)?")
 MULT = {norm(k): v for k, v in MULT.items()}
 FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
 (CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
@@ -271,6 +274,8 @@ def _parse_amount(toks, skip=frozenset()):
         if _is_number_tok(toks[i][1]) and i not in skip:
             j = i
             while j < len(toks) and _is_number_tok(toks[j][1]) and j not in skip:
+                if j > i and _DIGITS.fullmatch(toks[j][1]) and toks[j - 1][1] in UNITS:
+                    break                         # "likh do 780", "badha do 90": a word then digits is two things
                 j += 1
             runs.append((i, j))
             i = j
@@ -297,6 +302,8 @@ def _parse_amount(toks, skip=frozenset()):
                 else:
                     cur = base * m
         value = total + cur
+        if b - a == 2 and toks[a][1] in EN_ONES and toks[a + 1][1] in EN_TENS:
+            value = UNITS[toks[a][1]] * 100 + UNITS[toks[a + 1][1]]   # "one fifty" = 150, "two fifty" = 250
         if all(toks[k][1] == "half" for k in range(a, b)):
             continue                              # "paid half" is a share of the balance, not 50 paise
         nxt = toks[b][1] if b < len(toks) else ""
@@ -305,6 +312,9 @@ def _parse_amount(toks, skip=frozenset()):
             continue                              # "yaad dila do" / "kam kar do": "do" is "give", not 2
         if value <= 0:
             continue
+        near_money = nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS or nxt in {"ka", "ki", "ke", "cha", "che", "chi"}
+        if (value < 10 and not near_money and all(toks[k][1] in UNITS for k in range(a, b))):
+            continue                              # "ek sabun", "do packet": a spelled small count, not the rupees
         if only_mult and not (nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS):
             continue                              # a bare "sau" is only money when it sits by "rupaye"/"ka"
         score = value / 1e6
