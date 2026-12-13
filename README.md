@@ -7,6 +7,20 @@ The shop owner taps one button and says *"Ramesh ne 250 ka saman liya"*. The app
 
 Built for the Scaler × Wispr Flow hackathon *India Runs on Voice*. Track: **Livelihoods and small business**.
 
+## For reviewers: the 60-second version
+
+| | |
+|---|---|
+| **User** | Kirana / general-store owners who keep udhaar (credit) in a paper notebook: busy counter, one hand free, often slow to read and type. |
+| **Real-user evidence** | My father's shop (Anand General Store): about 100 customers a day, 60–65% on udhaar or advance. One notebook entry takes him 1–2 minutes; with Bolo Khata, a few seconds. He used it on his own at the counter. One shop, his own estimates. |
+| **Market** | ~13M kiranas, ~1.4M digitised; kiranas carry ~91% of grocery; 958M internet users, 57% rural, 44% already use voice/AI features (sources in the deck). |
+| **Why voice, why switch** | Ledger apps (Khatabook, OkCredit) still need a form per entry. Here one spoken sentence becomes the entry, read back and saved in 5 s. Then one tap sends a WhatsApp reminder with a UPI statement link. |
+| **Technical depth** (built by us, not a wrapper) | A rules parser for real shop speech in Hindi, Marathi, English and mixes: spoken numbers (*dhai sau*, *1.5k*), two entries in one sentence, corrections (*50 kam kar do*, *take 50 off*), settle-ups from the ledger (*poora hisaab clear*), promises (*kal dega*), voice navigation (*vasooli dikhao*), and a "How it understood you" panel for every entry. **Gemini is optional and only a safety net:** it is asked only about sentences the rules can't read, and the rules keep the final say on money direction, dates and settle-ups. |
+| **Cost** | ₹0 to run a shop: browser speech, our own rules, WhatsApp and UPI deep links. No paid API is required. |
+| **Quality** | 358 backend tests (incl. 100 counter sentences written to break it, 41 English sentences), 42 end-to-end browser flows, 4,000 fuzzed sentences without a crash, WCAG checks (axe: 0 violations), CI on every change. |
+| **Risks we know** | Mishearing (read-back + 5 s to say no + voice undo), big apps adding a mic (our edge is shop speech, not the mic), habit (free core, nothing to type), noise (best of several readings; typing gives the same result), data (PIN, private links, no money held). **Not known yet:** accuracy on live counter noise, trust after a week, how many customers pay from the link. |
+| **Try it** | Live: https://bolo-khata-lucv.onrender.com (free plan; first load can take ~30 s). Say or type: *Ramesh Patil ne 250 ka saman liya, kal dega* · *Ramesh Patil ka 50 kam kar do* · *Mohan Lal ne poora hisaab clear kar diya* · *vasooli dikhao* · *Sunita took 200 and Mohan paid 150*. |
+
 ![Bolo Khata on a laptop](docs/laptop.png)
 
 | Speak | Confirm | Collect | The customer's statement (from WhatsApp) |
