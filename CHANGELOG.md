@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.3 (2026-12-13): a second off-script batch before Round 1
+- "Raju bhai ka 60 cut karo" added ₹60 udhaar; "cut" now takes it off, like "kaat do".
+- "Anita didi ko 75 rupaye ki chocolate di, kal degi" saved only a promise and lost the ₹75; now ₹75 udhaar with the promise.
+- "Ramesh ne 500 diye, baaki kal" dated the payment yesterday; "baaki kal" is the rest tomorrow, not the past.
+- "Sunita ka pura hisaab ho gaya" was a balance question; now a full settle-up (waits for a tap).
+- "Sunita 15 tarikh ko degi" read ₹15 from a customer "Tarikh"; a date is not money.
+- Names no longer swallow "agle", "give", "haan sahi" ("Mohan Agle", "Give Mohan", "Haan Sahi").
+- 8 tests; 348 backend tests; 4,000 fuzzed sentences, no crash.
+
 ## 2.2.2 (2026-12-13): AI only as a safety net
 - The rules parser reads every sentence first. The optional AI (any OpenAI-compatible endpoint; Gemini via `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-3.5-flash-lite`) is asked only when the rules could not read a sentence, or found an entry with no amount. Before, with a key set, the AI read first and could turn a clear payment into a credit; now the rules keep the say on money direction, dates, settle-ups and "kam kar do".
 - Without a key nothing changes: ₹0, no network call.

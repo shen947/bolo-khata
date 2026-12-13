@@ -80,7 +80,7 @@ REDUCE = {"ghatao", "ghata", "ghatado", "ghatana", "minus", "reduce", "less", "v
 # "kam" is also "kaam" (work) once normalised, so it counts only as "kam kar do" / "kam karo" / "kami karo"
 REDUCE_WEAK = {"kam", "kum", "kami"}
 REDUCE_VERB = {"kar", "karo", "kardo", "karde", "kardena", "do", "de", "dena", "karna", "kijie", "kariye", "kara"}
-REDUCE_CUT = {"kat", "kaat", "kato", "katao", "kaatdo", "katdo"}       # "50 kaat do" (with an amount, not an undo)
+REDUCE_CUT = {"kat", "kaat", "kato", "katao", "kaatdo", "katdo", "cut", "cutt", "cutdo"}       # "50 kaat do" (with an amount, not an undo)
 INCREASE = {"badhao", "badha", "badhado", "badhana", "jod", "jodo", "plus", "vadhva", "vadhav"}
 # --- "Mohan ne poora hisaab clear kar diya": the amount is his whole (or half) balance
 SETTLE_FULL = {"poora", "pura", "pure", "puri", "poore", "poori", "sara", "saara", "sare", "saare", "full", "whole",
@@ -122,7 +122,8 @@ STOP = {
     "kg", "litre", "liter", "ltr", "gram", "dabba", "bori", "bag", "pis", "piece", "pieces", "aahe",
     "ahe", "ahet", "kele", "keli", "kela", "zale", "jhale", "ata", "atta" , "tak", "liie", "liye", "lie",
     "worth", "of", "credit", "plis", "please", "bhaiia", "entri", "entry", "naam", "nam", "name",
-    "customer", "grahak", "account", "acunt", "his", "her", "dues", "put", "got", "received", "recived", "on", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
+    "customer", "grahak", "account", "acunt", "his", "her", "dues", "put", "agle", "agli", "agla", "next", "give", "write", "likh", "likho",
+    "haan", "han", "sahi", "galat", "tarikh", "tarik", "tareekh", "taarikh", "tarikh", "date", "got", "received", "recived", "on", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
 }
 ITEM_HINTS = {"dud", "doodh", "dudh", "ata", "atta", "chaval", "caval", "dal", "tel", "oil", "sabun", "chini", "sugar", "chai", "biskut", "biscuit", "masala", "anda", "ande", "bread", "maida", "rice", "namak", "ghi", "ghee", "surf", "saman", "maal", "mal", "sigret", "gutka", "paneer", "dahi", "makhan", "batter", "butter", "kirana", "rashan", "rasan", "gas", "kerosin"}
 
@@ -135,6 +136,11 @@ UNITS = {norm(k): v for k, v in UNITS.items()}
 EN_ONES = {norm(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
 EN_TENS = {norm(w) for w in ("twenty", "twenti", "thirti", "forti", "fifti", "sixti", "seventi", "eighti", "nineti")}
 _YAAD = {norm("yaad"), norm("yad")}
+_HISAB = {norm(w) for w in ("hisab", "hisaab", "hishab", "khata")}
+_DONE = {norm(w) for w in ("gaya", "gaia", "gya", "barabar", "khatam", "khatm", "done")}
+_BAAKI = {norm(w) for w in ("baki", "baaki", "baqi", "bakaya", "baakee")}
+_DATE_WORDS = {norm(w) for w in ("tarikh", "tarik", "tareekh", "taarikh", "date")}
+_PAST_GIVE = {norm(w) for w in ("di", "li", "diya", "liya", "dia", "lia", "diye", "liye", "dili", "dile", "dila")}
 _NEG = {norm(w) for w in ("nahi", "nahin", "nai", "na", "nhi")}
 _DIGITS = re.compile(r"\d+(\.\d+)?")
 MULT = {norm(k): v for k, v in MULT.items()}
@@ -317,6 +323,8 @@ def _parse_amount(toks, skip=frozenset()):
             continue                              # "yaad dila do" / "kam kar do": "do" is "give", not 2
         if value <= 0:
             continue
+        if nxt in _DATE_WORDS:
+            continue                              # "15 tarikh ko": a date, not rupees
         near_money = nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS or nxt in {"ka", "ki", "ke", "cha", "che", "chi"}
         if (value < 10 and not near_money and all(toks[k][1] in UNITS for k in range(a, b))):
             continue                              # "ek sabun", "do packet": a spelled small count, not the rupees
@@ -427,7 +435,18 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
             p.intent, p.confidence = "yes", 0.9
             return p
 
+    # "Sunita ka pura hisaab ho gaya": the whole balance is settled (same as "poora hisaab clear")
+    if (s & SETTLE_FULL) and (s & _HISAB) and (s & _DONE) and not any(ch.isdigit() for ch in (text or "")):
+        toks = toks + [("clear", norm("clear"))]
+        norms = [n for _, n in toks]
+        s, joined = _keyword_sets(norms)
+
     promise_days, promise_idx = _promise(toks)
+    if promise_days is None:                      # "500 diye, baaki kal": the rest comes tomorrow
+        for k in range(len(norms) - 1):
+            if norms[k] in _BAAKI and norms[k + 1] in T_TOMORROW:
+                promise_days, promise_idx = 1, {k, k + 1}
+                break
     amount, used = _parse_amount(toks, skip=promise_idx)
     used = used | promise_idx
     name, marker = _extract_name(toks, used)
@@ -483,7 +502,7 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     # "Ramesh kal dega" / "Ramesh will pay 500 tomorrow" (no new purchase): only the promise date changes
     if promise_days is not None and name:
         words = {n for k, n in enumerate(norms) if k not in promise_idx}
-        if not (words & (CREDIT_KW | PAYMENT_STRONG | GIVE_VERBS)):
+        if not (words & (CREDIT_KW | PAYMENT_STRONG | GIVE_VERBS)) and not (amount is not None and words & _PAST_GIVE):
             p.intent, p.name, p.promise_days, p.confidence = "promise", name, promise_days, 0.8
             return p
 
