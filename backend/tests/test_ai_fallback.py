@@ -121,3 +121,26 @@ def test_unreachable_ai_is_quick_and_safe(monkeypatch):
     t = time.time()
     assert llm.parse_llm("xyzzy") is None
     assert time.time() - t < 3
+
+
+def test_ai_errors_are_logged_without_the_key(monkeypatch, caplog):
+    import json, threading, logging
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            out = json.dumps({"error": {"message": "models/nope is not found; key secret-123 rejected"}}).encode()
+            self.send_response(404); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+
+        def log_message(self, *a):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.handle_request, daemon=True).start()
+    monkeypatch.setenv("LLM_API_KEY", "secret-123")
+    monkeypatch.setenv("LLM_BASE_URL", f"http://127.0.0.1:{srv.server_port}/v1")
+    with caplog.at_level(logging.WARNING, logger="bolo.llm"):
+        assert llm.parse_llm("xyzzy") is None
+    srv.server_close()
+    text = caplog.text
+    assert "HTTP 404" in text and "not found" in text and "secret-123" not in text

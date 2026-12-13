@@ -8,8 +8,12 @@ It is only asked when the rules parser could not read a sentence (see main._pars
 Gemini:  LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
          LLM_MODEL=gemini-3.5-flash-lite   LLM_REASONING_EFFORT=low   LLM_API_KEY=<AI Studio key>"""
 import json
+import logging
 import os
+import urllib.error
 import urllib.request
+
+log = logging.getLogger("bolo.llm")
 
 from .parser import Parsed
 
@@ -97,6 +101,16 @@ def parse_llm(text: str, context=None):
             transcript=text,
             source="llm",
         )
-        return _validated(p)
-    except Exception:
+        out = _validated(p)
+        log.warning("llm ok: intent=%s model=%s", out.intent if out else "rejected", model)
+        return out
+    except urllib.error.HTTPError as e:              # e.g. wrong model name or key: say why, never the key
+        try:
+            detail = e.read()[:300].decode("utf-8", "replace")
+        except Exception:
+            detail = ""
+        log.warning("llm failed: HTTP %s %s", e.code, detail.replace(os.getenv("LLM_API_KEY", "\0"), "***"))
+        return None
+    except Exception as e:
+        log.warning("llm failed: %s", type(e).__name__)
         return None
