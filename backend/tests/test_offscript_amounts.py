@@ -45,3 +45,21 @@ def test_item_counts_are_not_the_amount(text):
 ])
 def test_existing_amounts_still_read(text, amount):
     assert parse(text, None).amount == amount
+
+
+def test_dont_remember_is_not_a_reminder():
+    p = parse("Ramesh se paisa aaya, kitna yaad nahi", None)
+    assert p.intent == "entry" and p.name == "Ramesh" and p.type == "payment" and p.amount is None
+
+
+def test_remind_still_works():
+    for s in ["Ramesh ko yaad dilao", "remind Ramesh", "Ramesh ko yaad dila do"]:
+        assert parse(s, None).intent == "remind", s
+
+
+@pytest.mark.parametrize("text,amount", [
+    ("Sunita took four hundred and twenty", 420),
+    ("Mohan paid two thousand and fifty rupees", 2050),
+])
+def test_and_inside_a_number(text, amount):
+    assert parse(text, None).amount == amount

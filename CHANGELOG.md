@@ -4,7 +4,7 @@
 - The rules parser reads every sentence first. The optional AI (any OpenAI-compatible endpoint; Gemini via `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-3.5-flash-lite`) is asked only when the rules could not read a sentence, or found an entry with no amount. Before, with a key set, the AI read first and could turn a clear payment into a credit; now the rules keep the say on money direction, dates, settle-ups and "kam kar do".
 - Without a key nothing changes: ₹0, no network call.
 - Optional `LLM_REASONING_EFFORT` (e.g. `low`) for Gemini 3 models; a JSON reply wrapped in a code fence is read.
-- Off-script amounts found while testing (the rules read them confidently, so the AI was never asked): "likh do, 780" read ₹782 and "badha do 90 se" ₹92 ("do" the helper verb counted as 2); "ek sabun liya" read ₹1 (now asks for the amount); English "one fifty" read ₹51 (now ₹150). 14 tests.
+- Off-script amounts found while testing (the rules read them confidently, so the AI was never asked): "likh do, 780" read ₹782 and "badha do 90 se" ₹92 ("do" the helper verb counted as 2); "ek sabun liya" read ₹1 (now asks for the amount); English "one fifty" read ₹51 (now ₹150); "four hundred and twenty" read ₹400 (now ₹420); "paisa aaya, kitna yaad nahi" was a reminder request (now a payment that asks how much). 18 tests.
 - 10 tests: AI not called for sentences the rules read (entries, corrections, settle-ups, navigation, questions); AI used and checked when they can't; AI down → rules; request/response round trip against a local OpenAI-compatible stand-in; unreachable AI fails in under 3 s. 321 backend tests, 42/42 browser flows.
 
 ## 2.2.1 polish (2026-12-12, evening)
