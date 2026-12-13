@@ -387,6 +387,18 @@
   let voices = [];
   const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
   if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  // Prefer the most natural voice the device has: "Natural"/"Neural"/"Online" (Edge, Windows), "Premium"/"Enhanced" (Mac), then Google voices (Chrome).
+  const vlang = (v) => (v.lang || "").replace("_", "-");
+  const vq = (v) => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 3 : /google/i.test(v.name) ? 2 : 0);
+  function pickVoice(want) {
+    const same = voices.filter((v) => vlang(v) === want).sort((a, b) => vq(b) - vq(a));
+    if (want.startsWith("en") && !(same[0] && vq(same[0]) >= 3)) {
+      const en = voices.filter((v) => /^en-(IN|GB|US|AU)/.test(vlang(v)) && vq(v) >= 2)
+        .sort((a, b) => vq(b) - vq(a) || (vlang(b) === "en-IN") - (vlang(a) === "en-IN"));
+      if (en[0] && (!same[0] || vq(en[0]) > vq(same[0]))) return en[0];
+    }
+    return same[0] || voices.find((v) => vlang(v) === "hi-IN") || voices.find((v) => vlang(v).startsWith("en-IN")) || null;
+  }
   function speak(text) {
     return new Promise((resolve) => {
       if (!window.speechSynthesis || !text) return resolve();
@@ -394,8 +406,9 @@
       const u = new SpeechSynthesisUtterance(text);
       const want = SPEECH_LANG[S.lang];
       u.lang = want;
-      u.voice = voices.find((v) => v.lang === want) || voices.find((v) => v.lang === "hi-IN") || voices.find((v) => v.lang?.startsWith("en-IN")) || null;
-      u.rate = 1.02;
+      const v = pickVoice(want);
+      u.voice = v; if (v?.lang) u.lang = v.lang.replace("_", "-");
+      u.rate = want.startsWith("en") ? 1 : 1.02;
       let done = false;
       const fin = () => { if (!done) { done = true; resolve(); } };
       u.onend = fin; u.onerror = fin;
@@ -413,26 +426,36 @@
       const rec = new SR();
       rec.lang = SPEECH_LANG[S.lang];
       rec.interimResults = true;
-      rec.continuous = false;
+      // Keep listening through short pauses: a shopkeeper stops mid-sentence to think ("Ramesh ne... 250 ka... kal dega").
+      // The entry ends after HUSH ms of silence, a tap on the mic, or MAX ms. Android Chrome repeats results in continuous mode, so it keeps one-shot.
+      const long = !short && !/Android/i.test(navigator.userAgent);
+      rec.continuous = long;
       rec.maxAlternatives = 3;
-      let finalText = "";
+      const HUSH = 2000, MAX = 15000;
+      let finalText = "", quiet = null;
+      const done = () => { try { rec.stop(); } catch (_) {} };
+      const hard = long ? setTimeout(done, MAX) : null;
+      const clear = () => { clearTimeout(quiet); clearTimeout(hard); };
       S.lastAlts = [];
       rec.onresult = (ev) => {
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        let fin = "", interim = "";
+        const join = (a, b) => (a && b && !/^\s/.test(b) ? a + " " + b : a + b);
+        for (let i = 0; i < ev.results.length; i++) {
           const r = ev.results[i];
           if (r.isFinal) {
-            finalText += r[0].transcript;
             // other readings of the same words; the server keeps the most complete one
-            if (r.length > 1 && r[0].transcript) S.lastAlts = Array.from(r).slice(1, 3).map((a) => (finalText.slice(0, -r[0].transcript.length) + a.transcript).trim());
-          } else interim += r[0].transcript;
+            if (i >= ev.resultIndex && r.length > 1 && r[0].transcript) S.lastAlts = Array.from(r).slice(1, 3).map((a) => join(fin, a.transcript).trim());
+            fin = join(fin, r[0].transcript);
+          } else interim = join(interim, r[0].transcript);
         }
-        onInterim && onInterim(finalText + interim);
+        finalText = fin;
+        onInterim && onInterim(join(fin, interim));
+        if (long) { clearTimeout(quiet); quiet = setTimeout(done, HUSH); }
       };
-      rec.onerror = (ev) => { S.listening = false; setMic(false); reject(new Error(ev.error)); };
-      rec.onend = () => { S.listening = false; setMic(false); resolve(finalText.trim()); };
+      rec.onerror = (ev) => { clear(); S.listening = false; setMic(false); reject(new Error(ev.error)); };
+      rec.onend = () => { clear(); S.listening = false; setMic(false); resolve(finalText.trim()); };
       S.rec = rec; S.listening = true;
-      if (!short) setMic(true);
+      if (!short) { setMic(true); if (long) setHint(t("tap_stop")); }
       try { rec.start(); } catch (e) { reject(e); }
     });
   }
@@ -525,6 +548,7 @@
     if (S.locked) return;
     if (!$("#mic")) { location.hash = "#/"; await new Promise((r) => setTimeout(r, 80)); }   // speak from any screen
     if (S.listening && S.recorder) { S.recorder.stop(); return; }                           // tap again = done
+    if (S.listening && S.rec) { try { S.rec.stop(); } catch (_) { stopListening(); } return; }  // tap again = done, keep what was heard
     if (S.listening) { stopListening(); return; }
     if (!canListen()) { showReply(t("no_speech")); $("#typeInput")?.focus(); return; }
     window.speechSynthesis?.cancel();
@@ -732,7 +756,7 @@
     try {
       const text = await listen({ short: true });
       if (S.pendingEntry !== token || !text) return;
-      const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm" } } });
+      const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm", ...(entry.name ? { name: entry.name, type: entry.type, type_defaulted: !!entry.type_defaulted, promise_date: entry.promise_date || null } : {}) } } });
       if (S.pendingEntry !== token) return;
       if (r.kind === "confirm" || r.kind === "clarify") S.lastTrace = r.trace || null;   // a correction brings its own reasoning
       if (r.kind === "yes") onYes();
