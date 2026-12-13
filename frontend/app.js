@@ -756,7 +756,7 @@
     try {
       const text = await listen({ short: true });
       if (S.pendingEntry !== token || !text) return;
-      const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm" } } });
+      const r = await api("/api/interpret", { method: "POST", body: { text, lang: S.lang, context: { awaiting: "confirm", ...(entry.name ? { name: entry.name, type: entry.type, type_defaulted: !!entry.type_defaulted, promise_date: entry.promise_date || null } : {}) } } });
       if (S.pendingEntry !== token) return;
       if (r.kind === "confirm" || r.kind === "clarify") S.lastTrace = r.trace || null;   // a correction brings its own reasoning
       if (r.kind === "yes") onYes();

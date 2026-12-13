@@ -124,6 +124,7 @@ STOP = {
     "worth", "of", "credit", "plis", "please", "bhaiia", "entri", "entry", "naam", "nam", "name",
     "customer", "grahak", "account", "acunt", "his", "her", "dues", "put", "agle", "agli", "agla", "next", "give", "write", "likh", "likho",
     "haan", "han", "sahi", "galat", "take", "tab", "in", "colections", "colection", "show", "tarikh", "tarik", "tareekh", "taarikh", "tarikh", "date", "got", "received", "recived", "on", "should", "i", "send", "add", "dalo", "daalo", "jodo", "ab", "fir", "phir", "bhi", "does", "did", "much", "how", "what", "kitna", "by", "money",
+    "it", "its", "make", "change", "actually", "sorry", "wait", "she", "they", "him", "them", "not", "no",
 }
 ITEM_HINTS = {"dud", "doodh", "dudh", "ata", "atta", "chaval", "caval", "dal", "tel", "oil", "sabun", "chini", "sugar", "chai", "biskut", "biscuit", "masala", "anda", "ande", "bread", "maida", "rice", "namak", "ghi", "ghee", "surf", "saman", "maal", "mal", "sigret", "gutka", "paneer", "dahi", "makhan", "batter", "butter", "kirana", "rashan", "rasan", "gas", "kerosin"}
 
@@ -157,6 +158,16 @@ FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
     REMIND_CORE, REMIND_EXTRA, COLLECT, REDUCE, REDUCE_CUT, INCREASE, SETTLE_FULL, SETTLE_HALF,
     T_YESTERDAY, T_DAYBEFORE, PAST, REDUCE_WEAK, REDUCE_VERB, CLEAR_WORDS))
 _WILL = {norm("will"), norm("shall")}
+# "he will pay on Friday": the next such day (a week ahead if it is today)
+WEEKDAYS = {}
+for _i, _ws in enumerate((("monday", "somvar", "somwar"), ("tuesday", "mangalvar", "mangalwar"), ("wednesday", "budhvar", "budhwar"),
+                          ("thursday", "guruvar", "guruwar", "brihaspativar"), ("friday", "shukravar", "shukrawar"),
+                          ("saturday", "shanivar", "shaniwar"), ("sunday", "ravivar", "raviwar", "itvar", "itwar"))):
+    for _w in _ws:
+        WEEKDAYS[norm(_w)] = _i
+# words around a spoken correction ("no, it was 300", "make it 300"): never a name
+_FILLER = {norm(w) for w in ("no", "nahi", "nahin", "it", "its", "make", "was", "is", "change", "to", "not", "actually",
+                             "sorry", "wait", "karo", "kar", "do", "tha", "hai", "galat", "amount", "rupees", "rs", "the")}
 _WILL_VERBS = {norm(w) for w in ("bring", "give", "settle")}
 PROMISE_WORDS = FUTURE_VERBS | T_TOMORROW | T_AFTER | T_TODAY | U_DAY | U_WEEK | U_MONTH
 CURRENCY_STEMS = _N({"rupaian", "rupaia", "rupae"})
@@ -203,6 +214,8 @@ def _split_suffix(tok: str):
 
 def _tokenise(text: str):
     text = (text or "").replace("₹", " rs ").replace(",", "")
+    text = re.sub(r"(\w)['’]ll\b", r"\1 will", text, flags=re.I)       # "he'll pay" -> "he will pay"
+    text = re.sub(r"(\w)n['’]t\b", r"\1 not", text, flags=re.I)        # "hasn't" -> "has not"
     text = re.sub(r"(\w)['’]s\b", r"\1", text)                  # "Sunita's balance" -> "Sunita balance"
     # split "250rs" / "rs250"
     text = re.sub(r"(\d)([^\d\s.])", r"\1 \2", text)
@@ -254,6 +267,10 @@ def _promise(toks):
             days, used = 1, {i}
         elif n in T_TODAY and days is None:
             days, used = 0, {i}
+        elif n in WEEKDAYS:
+            from datetime import datetime, timedelta
+            today = (datetime.utcnow() + timedelta(hours=5, minutes=30)).weekday()
+            days, used = ((WEEKDAYS[n] - today) % 7) or 7, {i}
         elif n in U_DAY | U_WEEK | U_MONTH:
             q = _small_number(norms[i - 1]) if i > 0 else None
             if q is None and n in U_DAY:
@@ -428,8 +445,9 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
     context = context or {}
 
     # --- confirmation replies ("haan" / "nahi") while a card is open
+    has_number = any(_is_number_tok(n) or n.isdigit() for n in norms)
     if context.get("awaiting") == "confirm" and len(norms) <= 4:
-        if s & NO and not (s & {"sahi"}):
+        if s & NO and not (s & {"sahi"}) and not has_number:
             p.intent, p.confidence = "no", 0.9
             return p
         if s & YES:
@@ -448,10 +466,34 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
             if norms[k] in _BAAKI and norms[k + 1] in T_TOMORROW:
                 promise_days, promise_idx = 1, {k, k + 1}
                 break
+    if promise_days is None and s & CREDIT_KW:            # "took 250, he will pay later": a future payment is not a payment now
+        for k in range(len(norms) - 1):
+            if norms[k] in _WILL and norms[k + 1] in (PAYMENT_STRONG | GIVE_VERBS | _WILL_VERBS):
+                promise_idx = set(promise_idx) | {k, k + 1}
+    # "hasn't paid, he took 400" / "did not pay": a payment word with "not" in front is not a payment
+    _not = {norm("not"), norm("never")}
+    for k in range(1, len(norms)):
+        if norms[k] in PAYMENT_STRONG and (norms[k - 1] in _not or (k > 1 and norms[k - 2] in _not and norms[k - 1] in {norm("yet"), norm("fully")})):
+            promise_idx = set(promise_idx) | {k - 1, k}
+        elif norms[k - 1] in _not and (_is_number_tok(norms[k]) or norms[k].isdigit()):
+            j = k                                          # "paid 100, not 200": the number after "not" is the wrong one
+            while j < len(norms) and (_is_number_tok(norms[j]) or norms[j].isdigit()):
+                j += 1
+            promise_idx = set(promise_idx) | set(range(k - 1, j))
     amount, used = _parse_amount(toks, skip=promise_idx)
     used = used | promise_idx
     name, marker = _extract_name(toks, used)
     name = _clean_name(name)
+    if name and all(norm(w) in _FILLER for w in name.split()):
+        name = None                                       # "Make it 300" is not a customer called "Make It"
+    # a spoken correction while the card is open: "no, it was 300" / "make it 300" keeps the same customer
+    if context.get("awaiting") == "confirm" and context.get("name") and amount is not None and not name:
+        p.intent, p.name, p.amount = "entry", context["name"], amount
+        p.type = context.get("type") or "credit"
+        p.type_defaulted = bool(context.get("type_defaulted"))
+        p.signals = ["corrected"]
+        p.confidence = 0.85
+        return p
 
     # --- commands and questions
     # "Ramesh ke 50 kaat do" reduces; "250 wali entry kaat do" / "pichli kaat do" still cancel an entry
