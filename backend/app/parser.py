@@ -132,6 +132,11 @@ def _N(s):
 
 
 UNITS = {norm(k): v for k, v in UNITS.items()}
+EN_ONES = {norm(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
+EN_TENS = {norm(w) for w in ("twenty", "twenti", "thirti", "forti", "fifti", "sixti", "seventi", "eighti", "nineti")}
+_YAAD = {norm("yaad"), norm("yad")}
+_NEG = {norm(w) for w in ("nahi", "nahin", "nai", "na", "nhi")}
+_DIGITS = re.compile(r"\d+(\.\d+)?")
 MULT = {norm(k): v for k, v in MULT.items()}
 FRACT_PREFIX = {norm(k): v for k, v in FRACT_PREFIX.items()}
 (CURRENCY, PAYMENT_STRONG, GIVE_VERBS, CREDIT_KW, MARKERS_SUBJ, MARKERS_OBJ, MARKERS_POSS,
@@ -271,7 +276,12 @@ def _parse_amount(toks, skip=frozenset()):
         if _is_number_tok(toks[i][1]) and i not in skip:
             j = i
             while j < len(toks) and _is_number_tok(toks[j][1]) and j not in skip:
+                if j > i and _DIGITS.fullmatch(toks[j][1]) and toks[j - 1][1] in UNITS:
+                    break                         # "likh do 780", "badha do 90": a word then digits is two things
                 j += 1
+                if (j + 1 < len(toks) and toks[j][1] == "and" and toks[j - 1][1] in MULT
+                        and _is_number_tok(toks[j + 1][1]) and j + 1 not in skip):
+                    j += 1                        # "four hundred and twenty": "and" stays inside the number
             runs.append((i, j))
             i = j
         else:
@@ -297,6 +307,8 @@ def _parse_amount(toks, skip=frozenset()):
                 else:
                     cur = base * m
         value = total + cur
+        if b - a == 2 and toks[a][1] in EN_ONES and toks[a + 1][1] in EN_TENS:
+            value = UNITS[toks[a][1]] * 100 + UNITS[toks[a + 1][1]]   # "one fifty" = 150, "two fifty" = 250
         if all(toks[k][1] == "half" for k in range(a, b)):
             continue                              # "paid half" is a share of the balance, not 50 paise
         nxt = toks[b][1] if b < len(toks) else ""
@@ -305,6 +317,9 @@ def _parse_amount(toks, skip=frozenset()):
             continue                              # "yaad dila do" / "kam kar do": "do" is "give", not 2
         if value <= 0:
             continue
+        near_money = nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS or nxt in {"ka", "ki", "ke", "cha", "che", "chi"}
+        if (value < 10 and not near_money and all(toks[k][1] in UNITS for k in range(a, b))):
+            continue                              # "ek sabun", "do packet": a spelled small count, not the rupees
         if only_mult and not (nxt in CURRENCY or prv in CURRENCY or nxt in MARKERS_POSS):
             continue                              # a bare "sau" is only money when it sits by "rupaye"/"ka"
         score = value / 1e6
@@ -434,13 +449,15 @@ def parse(text: str, context: Optional[dict] = None) -> Parsed:
             if s & words:
                 p.intent, p.target, p.confidence = "open", target, 0.9
                 return p
-    is_question = bool(s & QUESTION) or "?" in s
+    forgot = any(norms[k] in _YAAD and k + 1 < len(norms) and norms[k + 1] in _NEG for k in range(len(norms)))
+    is_question = (bool(s & QUESTION) or "?" in s) and not forgot   # "kitna yaad nahi" is not a question
     # "aaj kisse paise lene hain" / "kisko yaad dilana hai": who should I collect from?
     if amount is None and (s & (COLLECT | REMIND_CORE)) and (s & WHO or (s & TODAY and s & COLLECT)):
         p.intent, p.confidence = "brief", 0.85
         return p
     # "Ramesh ko yaad dilao" / "remind Ramesh": send the WhatsApp reminder
-    if amount is None and name and (s & REMIND_CORE):
+    # ("kitna yaad nahi" is "I don't remember how much", not a reminder)
+    if amount is None and name and (s & REMIND_CORE) and not forgot:
         p.intent, p.name, p.confidence = "remind", name, 0.85
         return p
     if (s & TODAY) and (s & WHO) and amount is None:

@@ -2,10 +2,18 @@
 to the rules parser, so the app always works without keys.
 
 Works with any OpenAI-compatible chat completions endpoint
-(OpenAI, Groq, OpenRouter, Sarvam, a local Ollama, ...)."""
+(Gemini, OpenAI, Groq, OpenRouter, Sarvam, a local Ollama, ...).
+It is only asked when the rules parser could not read a sentence (see main._parse).
+
+Gemini:  LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+         LLM_MODEL=gemini-3.5-flash-lite   LLM_REASONING_EFFORT=low   LLM_API_KEY=<AI Studio key>"""
 import json
+import logging
 import os
+import urllib.error
 import urllib.request
+
+log = logging.getLogger("bolo.llm")
 
 from .parser import Parsed
 
@@ -69,13 +77,19 @@ def parse_llm(text: str, context=None):
         "response_format": {"type": "json_object"},
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
     }
+    effort = os.getenv("LLM_REASONING_EFFORT")
+    if effort in ("none", "minimal", "low", "medium", "high"):
+        body["reasoning_effort"] = effort
     req = urllib.request.Request(
         base + "/chat/completions", data=json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {os.getenv('LLM_API_KEY')}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=float(os.getenv("LLM_TIMEOUT", "6"))) as r:  # nosec B310
             data = json.loads(r.read())
-        obj = json.loads(data["choices"][0]["message"]["content"])
+        content = (data["choices"][0]["message"]["content"] or "").strip()
+        if content.startswith("```"):                 # some models wrap JSON in a code fence
+            content = content.strip("`").removeprefix("json").strip()
+        obj = json.loads(content)
         p = Parsed(
             intent=obj.get("intent") or "unknown",
             name=obj.get("name"),
@@ -87,6 +101,16 @@ def parse_llm(text: str, context=None):
             transcript=text,
             source="llm",
         )
-        return _validated(p)
-    except Exception:
+        out = _validated(p)
+        log.warning("llm ok: intent=%s model=%s", out.intent if out else "rejected", model)
+        return out
+    except urllib.error.HTTPError as e:              # e.g. wrong model name or key: say why, never the key
+        try:
+            detail = e.read()[:300].decode("utf-8", "replace")
+        except Exception:
+            detail = ""
+        log.warning("llm failed: HTTP %s %s", e.code, detail.replace(os.getenv("LLM_API_KEY", "\0"), "***"))
+        return None
+    except Exception as e:
+        log.warning("llm failed: %s", type(e).__name__)
         return None
