@@ -20,6 +20,7 @@ Built for the Scaler × Wispr Flow hackathon *India Runs on Voice*. Track: **Liv
 | **Quality** | 358 backend tests (incl. 100 counter sentences written to break it, 41 English sentences), 42 end-to-end browser flows, 4,000 fuzzed sentences without a crash, WCAG checks (axe: 0 violations), CI on every change. |
 | **Risks we know** | Mishearing (read-back + 5 s to say no + voice undo), big apps adding a mic (our edge is shop speech, not the mic), habit (free core, nothing to type), noise (best of several readings; typing gives the same result), data (PIN, private links, no money held). **Not known yet:** accuracy on live counter noise, trust after a week, how many customers pay from the link. |
 | **Try it** | Live: https://bolo-khata-lucv.onrender.com (free plan; first load can take ~30 s). Say or type: *Ramesh Patil ne 250 ka saman liya, kal dega* · *Ramesh Patil ka 50 kam kar do* · *Mohan Lal ne poora hisaab clear kar diya* · *vasooli dikhao* · *Sunita took 200 and Mohan paid 150*. |
+| **Watch** | 60-second launch video (a recording, separate from the live demo): https://drive.google.com/file/d/1WZqULQn2dxvKkSxSnJ2WQqoT_6iksasq/view |
 
 ![Bolo Khata on a laptop](docs/laptop.png)
 
