@@ -19,7 +19,7 @@ from . import db, llm, security, statement, stt
 from .parser import parse, split_multi
 from .replies import say, inr, when_label
 
-VERSION = "2.2.1"
+VERSION = "2.2.2"
 ENV_SHOP_NAME = os.getenv("SHOP_NAME", "Singh General Store")
 
 
@@ -386,19 +386,31 @@ async def transcribe(request: Request, lang: Lang = "hi"):
     return {"text": text or ""}
 
 
+def _rules_need_help(rules):
+    """The optional AI is a safety net: it is asked only when the rules could not read
+    the sentence (no intent), or read an entry but found no amount and no settle-up."""
+    if rules.intent == "unknown":
+        return True
+    return rules.intent == "entry" and rules.amount is None and not rules.settle
+
+
 def _parse(text, context):
-    tried = llm.enabled()
-    p = llm.parse_llm(text, context) if tried else None
     rules = parse(text, context)
+    if not llm.enabled():
+        rules.signals.insert(0, "rules_only")
+        return rules
+    if not _rules_need_help(rules):                 # the rules read it: no AI call, no cost
+        rules.signals.insert(0, "rules_first")
+        return rules
+    p = llm.parse_llm(text, context)
     if p is None or p.intent == "unknown":
-        rules.signals.insert(0, "llm_fallback" if tried else "rules_only")
+        rules.signals.insert(0, "llm_fallback")
         return rules
     # dates, settle-ups and "kam kar do" come from the rules parser (deterministic, testable)
     p.promise_days, p.days_ago, p.settle = rules.promise_days, rules.days_ago, rules.settle
-    if rules.intent in ("promise", "remind", "brief", "dues", "open"):     # rules own these intents
-        rules.signals.insert(0, "rules_own")
-        return rules
     p.signals = ["llm_checked"] + [x for x in rules.signals if x in ("type_reduce", "settle_full", "settle_half", "dated_past")]
+    if p.intent == "entry" and rules.intent == "entry" and rules.type and not rules.type_defaulted:
+        p.type, p.type_defaulted = rules.type, False      # the rules keep the say on money direction
     if "type_reduce" in rules.signals and p.intent == "entry":
         p.type, p.type_defaulted = "payment", False      # never add money the owner asked to take off
     if p.settle and p.intent == "entry" and rules.intent == "entry":
