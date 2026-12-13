@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.4 (13 Dec)
+- The mic keeps listening through short pauses and ends 2 seconds after the last word, on a tap, or after 15 seconds (it used to stop at the first pause). Tapping the mic again finishes the entry and keeps what was heard. Android Chrome keeps one-shot listening.
+- Spoken replies pick the most natural voice on the device (Natural/Neural/Premium voices, then Google voices).
+
 ## 2.2.3 (2026-12-13): a second off-script batch before Round 1
 - "Raju bhai ka 60 cut karo" added ₹60 udhaar; "cut" now takes it off, like "kaat do".
 - "Anita didi ko 75 rupaye ki chocolate di, kal degi" saved only a promise and lost the ₹75; now ₹75 udhaar with the promise.
